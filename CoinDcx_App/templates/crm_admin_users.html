@@ -1,0 +1,144 @@
+{% extends "crm_admin_base.html" %}
+{% load static %}
+{% block title %}Trading Config — Admin Master{% endblock %}
+{% block page_title %}Trading & User Configuration{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'CoinDcx_App/css/crm_admin_users.css' %}">
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'CoinDcx_App/js/crm_admin_users.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="bonus-container">
+    <div class="bonus-info">
+        <h3>Global Trade Profit Bonus %</h3>
+        <p>This percentage is added to all positive trade profits for users who don't have an individual override set below.</p>
+    </div>
+    <form action="{% url 'crm_admin_update_global_bonus' %}" method="POST" class="bonus-form">
+        {% csrf_token %}
+        <div style="position: relative;">
+            <input type="number" name="bonus_value" step="0.01" value="{{ trade_bonus }}">
+            <span style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--text3);">%</span>
+        </div>
+        <button type="submit" class="btn-submit">Update Global Bonus</button>
+    </form>
+</div>
+
+<div class="bonus-container">
+    <div class="bonus-info">
+        <h3>Global Loss Distribution Ratio</h3>
+        <p>Define how trade losses are split. "Lost %" is deducted permanently, "Get Back %" is refunded to the user.</p>
+    </div>
+    <form action="{% url 'crm_admin_update_global_loss_ratio' %}" method="POST" class="bonus-form">
+        {% csrf_token %}
+        <div style="display: flex; gap: 8px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
+                <span style="font-size: 0.6rem; color: var(--text3); font-weight: 700;">LOST %</span>
+                <input type="number" id="global_lost_input" step="0.01" value="{{ global_lost_ratio }}" style="width: 80px; padding: 8px;">
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
+                <span style="font-size: 0.6rem; color: var(--text3); font-weight: 700;">GET BACK %</span>
+                <input type="number" name="ratio_value" id="global_getback_input" step="0.01" value="{{ global_loss_ratio }}" style="width: 80px; padding: 8px;">
+            </div>
+        </div>
+        <button type="submit" class="btn-submit">Update Global Ratio</button>
+    </form>
+</div>
+
+<div class="bonus-container">
+    <div class="bonus-info">
+        <h3>Global Pip Spread %</h3>
+        <p>Percentage added to execution prices to widen the spread. Used to simulate markup globally for all clients without individual overrides.</p>
+    </div>
+    <form action="{% url 'crm_admin_update_global_pip' %}" method="POST" class="bonus-form">
+        {% csrf_token %}
+        <div style="position: relative;">
+            <input type="number" name="pip_spread" step="0.01" value="{{ global_pip_spread }}">
+            <span style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--text3);">%</span>
+        </div>
+        <button type="submit" class="btn-submit">Update Global Pip</button>
+    </form>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div class="admin-card-title">Registered Users & Associated Profiles</div>
+    </div>
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Seq</th>
+                    <th>Username</th>
+                    <th>Email Address</th>
+                    <th>Referral Code</th>
+                    <th>Trade Bonus %</th>
+                    <th>Pip Spread %</th>
+                    <th>Loss Ratio %</th>
+                    <th>Referred By</th>
+                    <th>Joined Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for profile in profiles %}
+                <tr>
+                    <td><span class="mono" style="color: var(--text3);">{{ forloop.counter }}</span></td>
+                    <td><span style="font-weight: 700;">{{ profile.user.username }}</span></td>
+                    <td style="color: var(--text2);">{{ profile.user.email }}</td>
+                    <td><code class="mono" style="color: var(--accent);">{{ profile.referral_code }}</code></td>
+                    <td>
+                        <form action="{% url 'crm_admin_update_bonus' profile.id %}" method="POST" style="display: flex; gap: 5px; align-items: center;">
+                            {% csrf_token %}
+                            <input type="number" name="bonus" value="{{ profile.trade_profit_bonus_percentage }}" step="0.01" style="width: 70px; padding: 4px; background: var(--bg2); border: 1px solid var(--border); color: var(--text); border-radius: 4px; font-size: 0.85rem;">
+                            <button type="submit" style="background: var(--accent); color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; font-weight: 700;">Set</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form action="{% url 'crm_admin_update_pip' profile.id %}" method="POST" style="display: flex; gap: 5px; align-items: center;">
+                            {% csrf_token %}
+                            <input type="number" name="pip_spread" value="{{ profile.pip_spread }}" step="0.01" style="width: 70px; padding: 4px; background: var(--bg2); border: 1px solid var(--border); color: var(--text); border-radius: 4px; font-size: 0.85rem;">
+                            <button type="submit" style="background: var(--accent); color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; font-weight: 700;">Set</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form action="{% url 'crm_admin_update_loss_ratio' profile.id %}" method="POST" style="display: flex; gap: 5px; align-items: center;">
+                            {% csrf_token %}
+                            <div style="display: flex; flex-direction: column; align-items: center; gap: 1px;">
+                                <span style="font-size: 0.55rem; color: var(--text3); font-weight: 700;">LOST</span>
+                                <input type="number" class="user-lost-input" data-pid="{{ profile.id }}" value="{{ profile.lost_ratio }}" step="0.01" style="width: 55px; padding: 2px; background: var(--bg2); border: 1px solid var(--border); color: var(--text); border-radius: 4px; font-size: 0.75rem; text-align: center;">
+                            </div>
+                            <div style="display: flex; flex-direction: column; align-items: center; gap: 1px;">
+                                <span style="font-size: 0.55rem; color: var(--text3); font-weight: 700;">BACK</span>
+                                <input type="number" name="ratio" class="user-back-input" data-pid="{{ profile.id }}" id="user-back-{{ profile.id }}" value="{{ profile.loss_distribution_ratio }}" step="0.01" style="width: 55px; padding: 2px; background: var(--bg2); border: 1px solid var(--border); color: var(--text); border-radius: 4px; font-size: 0.75rem; text-align: center;">
+                            </div>
+                            <button type="submit" style="background: var(--accent); color: white; border: none; padding: 4px 6px; border-radius: 4px; font-size: 0.7rem; cursor: pointer; font-weight: 700; margin-top: 10px;">Set</button>
+                        </form>
+                    </td>
+                    <td>
+                        {% if profile.referred_by %}
+                        <span class="mono" style="font-size: 0.8rem; background: var(--s2); padding: 2px 6px; border-radius: 4px;">{{ profile.referred_by.username }}</span>
+                        {% else %}
+                        <span style="color: var(--text3); font-size: 0.75rem;">Organic</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: var(--text3); font-size: 0.8rem;">{{ profile.user.date_joined|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <a href="{% url 'crm_admin_impersonate' profile.user.id %}" target="_blank" class="btn-submit" style="text-decoration: none; padding: 4px 10px; font-size: 0.75rem; display: inline-block;">Login as</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="empty-state">No users registered on the platform yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+{% endblock %}

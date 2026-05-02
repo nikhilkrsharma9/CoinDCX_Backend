@@ -1,0 +1,56 @@
+{% extends "crm_admin_base.html" %}
+{% load static %}
+{% block title %}Referral Config — Admin Master{% endblock %}
+{% block page_title %}Referral Configuration & Logs{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'CoinDcx_App/css/crm_admin_referrals.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="bonus-container">
+    <div class="bonus-info">
+        <h3>Global Referral Bonus (USD)</h3>
+        <p>Set the amount credited to both the referrer and the new user upon a successful registration.</p>
+    </div>
+    <form action="{% url 'crm_admin_update_referral_bonus' %}" method="POST" class="bonus-form">
+        {% csrf_token %}
+        <input type="number" name="bonus_value" step="0.01" value="{{ ref_bonus }}">
+        <button type="submit" class="btn-submit">Update Reward</button>
+    </form>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div class="admin-card-title">All Platform Referrals</div>
+    </div>
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>New User</th>
+                    <th>Referred By</th>
+                    <th>Referral Code Used</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for profile in referrals %}
+                <tr>
+                    <td style="color: var(--text3); font-size: 0.8rem;">{{ profile.created_at|date:"Y-m-d H:i" }}</td>
+                    <td><span style="font-weight: 700;">{{ profile.user.username }}</span></td>
+                    <td><span class="mono" style="font-size: 0.85rem; color: var(--accent);">{{ profile.referred_by.username }}</span></td>
+                    <td><code class="mono">{{ profile.referred_by.profile.referral_code }}</code></td>
+                    <td><span style="font-size: 0.7rem; background: var(--accent-bg); color: var(--accent); padding: 2px 8px; border-radius: 10px; font-weight: 700;">CREDITED</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty-state">No referrals have been processed on the platform yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

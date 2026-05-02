@@ -1,0 +1,138 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — CoinDCX CRM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script src="{% static 'CoinDcx_App/js/crm_login_head.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'CoinDcx_App/css/crm_login.css' %}">
+</head>
+
+<body>
+    <div class="glow-orb"></div>
+
+    <!-- Ticker -->
+    <div class="ticker-bar">
+        <div class="tk-item">
+            <span class="tk-sym">BTC</span>
+            <span class="tk-px" id="tk-btc">$94,242</span>
+            <span class="tk-ch tk-up" id="tk-btc-c">+2.31%</span>
+        </div>
+        <div class="tk-item">
+            <span class="tk-sym">ETH</span>
+            <span class="tk-px" id="tk-eth">$3,280</span>
+            <span class="tk-ch tk-dn" id="tk-eth-c">−1.04%</span>
+        </div>
+        <div class="tk-item">
+            <span class="tk-sym">SOL</span>
+            <span class="tk-px" id="tk-sol">$148.20</span>
+            <span class="tk-ch tk-up" id="tk-sol-c">+4.52%</span>
+        </div>
+        <div class="tk-item">
+            <span class="tk-sym">BNB</span>
+            <span class="tk-px" id="tk-bnb">$412.00</span>
+            <span class="tk-ch tk-up" id="tk-bnb-c">+0.87%</span>
+        </div>
+        <div class="live-pill" style="margin-left:auto"><span class="ldot"></span>Live Feed</div>
+    </div>
+
+    <!-- Theme button -->
+    <button class="theme-btn" id="theme-btn">
+        <svg id="theme-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        Theme
+    </button>
+
+    <!-- Login Card -->
+    <div class="login-wrap">
+        <div class="login-logo">
+            <div class="logo-icon">₿</div>
+            <div class="logo-name">Coin<span>DCX</span></div>
+        </div>
+
+        <div class="tagline">
+            <h2>Back-Office Terminal</h2>
+            <p>Professional trading operations management</p>
+        </div>
+
+        <div class="login-card">
+            <div class="login-title">Sign In to CRM</div>
+            <div class="login-sub">Enter your credentials to access the back-office trading terminal.</div>
+
+            {% if error %}
+            <div class="error-box">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div class="error-box">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+                
+                {% for field in form %}
+                <div class="field">
+                    <label>{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div style="color:var(--red); font-size: 0.7rem; margin-top: 4px;">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                
+                <button type="submit" class="btn-login">Sign In →</button>
+            </form>
+
+            <div class="login-footer" style="margin-top:20px; border-top: 1px solid var(--border); padding-top: 20px;">
+                Don't have an account? <a href="/crm/signup/">Create account →</a>
+            </div>
+
+            <div class="access-note">
+                <span class="access-dot"></span>
+                Secure back-office access. All sessions and actions are logged.
+            </div>
+        </div>
+
+        <!-- Live Stats -->
+        <div class="stats-strip">
+            <div class="stat-pill">
+                <div class="sp-val" id="sp-btc">$94,242</div>
+                <div class="sp-ch tk-up">+2.31%</div>
+                <div class="sp-label">BTC/USDT</div>
+            </div>
+            <div class="stat-pill">
+                <div class="sp-val" id="sp-eth">$3,280</div>
+                <div class="sp-ch tk-dn">−1.04%</div>
+                <div class="sp-label">ETH/USDT</div>
+            </div>
+            <div class="stat-pill">
+                <div class="sp-val" id="sp-sol">$148.2</div>
+                <div class="sp-ch tk-up">+4.52%</div>
+                <div class="sp-label">SOL/USDT</div>
+            </div>
+        </div>
+
+        <div class="login-footer" style="margin-top:16px">
+            <a href="/">View Public Market Feed →</a>
+        </div>
+    </div>
+
+    <script src="{% static 'CoinDcx_App/js/crm_login.js' %}" defer></script>
+</body>
+
+</html>

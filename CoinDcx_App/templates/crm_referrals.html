@@ -1,0 +1,100 @@
+{% extends "crm_base.html" %}
+{% load static %}
+{% block title %}Referral Program — CoinDCX CRM{% endblock %}
+{% block page_title %}Referral Program{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'CoinDcx_App/js/crm_referrals.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Referral Center</h1>
+        <p>Invite your friends to the platform and earn <b>${{ bonus_amount }}</b> for every successful signup.</p>
+    </div>
+</div>
+
+<div class="grid-2">
+    <!-- Left: Stats & Code -->
+    <div class="section-stack">
+        <div class="card" style="background: linear-gradient(135deg, var(--accent-bg), transparent);">
+            <div class="card-body" style="padding: 30px; text-align: center;">
+                <div class="hero-strip-label">Your Unique Referral Code</div>
+                <div style="font-size: 3rem; font-weight: 800; color: var(--accent); font-family: var(--mono); margin: 15px 0;">
+                    {{ referral_code }}
+                </div>
+                <button class="btn btn-primary btn-lg" data-referral-code="{{ referral_code|escape }}" onclick="copyReferral(this.dataset.referralCode)" style="width: 200px;">
+                    Copy Code
+                </button>
+                <p style="margin-top: 20px; color: var(--text2); font-size: 0.9rem;">
+                    Share this code with others. When they sign up, both of you get <b>${{ bonus_amount }}</b> instantly.
+                </p>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card blue">
+                <div class="stat-label">Total Referrals</div>
+                <div class="stat-value">{{ referral_count }}</div>
+                <div class="stat-change up">Successful signups</div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-label">Total Earned</div>
+                <div class="stat-value">${{ total_earned }}</div>
+                <div class="stat-change up">Bonus credited</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Info -->
+    <div class="section-stack">
+        <div class="card">
+            <div class="card-header"><div class="card-title">How it works</div></div>
+            <div class="card-body">
+                <div class="guide-box">
+                    <b>1. Share your code</b>
+                    <p>Copy your unique code above and send it to your friends or partners.</p>
+                </div>
+                <div class="guide-box">
+                    <b>2. Friend Signs Up</b>
+                    <p>Your friend enters the code in the "Referral Code" field during registration.</p>
+                </div>
+                <div class="guide-box green">
+                    <b>3. Get Paid</b>
+                    <p>As soon as the account is created, we credit <b>${{ bonus_amount }}</b> to both wallets automatically.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><div class="card-title">Recent Referrals</div></div>
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ref in referrals %}
+                        <tr>
+                            <td class="mono">{{ ref.user.username }}</td>
+                            <td class="muted" style="font-size: 0.8rem;">{{ ref.created_at|date:"Y-m-d" }}</td>
+                            <td><span class="badge badge-green">Completed</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="empty-state">No referrals yet. Start sharing!</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

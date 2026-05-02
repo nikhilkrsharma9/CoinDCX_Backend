@@ -1,0 +1,148 @@
+{% extends "crm_base.html" %}
+{% load static %}
+{% block title %}Settings — CoinDCX CRM{% endblock %}
+{% block page_title %}Account Settings{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'CoinDcx_App/css/crm_settings.css' %}">
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'CoinDcx_App/js/crm_settings.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Account Command Center</h1>
+        <p>Configure your workspace, manage security protocols, and control your developer access.</p>
+    </div>
+</div>
+
+{% if message %}
+<div class="guide-box {% if 'error' in message %}red{% else %}green{% endif %}" style="margin-bottom: 20px;">
+    <p>{{ message }}</p>
+</div>
+{% endif %}
+
+<div class="settings-grid">
+    <!-- Navigation -->
+    <div class="settings-nav">
+        <a href="#profile" class="settings-nav-item active" onclick="showPane('profile', this)">Profile Overview</a>
+        <a href="#security" class="settings-nav-item" onclick="showPane('security', this)">Security & Password</a>
+        <a href="#api" class="settings-nav-item" onclick="showPane('api', this)">API & Integrations</a>
+    </div>
+
+    <!-- Panes -->
+    <div class="settings-content">
+        
+        <!-- Profile Pane -->
+        <div id="pane-profile" class="settings-pane">
+            <div class="card">
+                <div class="card-header"><div class="card-title">Identity Information</div></div>
+                <div class="card-body">
+                    <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="field">
+                            <label>Username</label>
+                            <input type="text" value="{{ user.username }}" disabled>
+                        </div>
+                        <div class="field">
+                            <label>Account ID</label>
+                            <input type="text" value="#CDX-{{ user.id|add:1000 }}" disabled>
+                        </div>
+                        <div class="field">
+                            <label>Email Address</label>
+                            <input type="email" value="{{ user.email }}" disabled>
+                        </div>
+                        <div class="field">
+                            <label>Member Since</label>
+                            <input type="text" value="{{ user.date_joined|date:'d M Y' }}" disabled>
+                        </div>
+                    </div>
+                    <div class="guide-box blue" style="margin-top: 20px;">
+                        <b>Identity Verification</b>
+                        <p>Your account is fully verified for high-volume trading and withdrawals.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Pane -->
+        <div id="pane-security" class="settings-pane" style="display:none;">
+            <div class="card">
+                <div class="card-header"><div class="card-title">Update Password</div></div>
+                <div class="card-body">
+                    <form method="POST" action="{% url 'crm_settings' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="change_password">
+                        <div class="form-grid">
+                            <div class="field">
+                                <label>New Password</label>
+                                <input type="password" name="new_password" placeholder="Enter at least 8 characters" required>
+                            </div>
+                            <div class="field">
+                                <label>Confirm New Password</label>
+                                <input type="password" name="confirm_password" placeholder="Repeat new password" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="margin-top: 20px;">Update Security Credentials</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 20px;">
+                <div class="card-header"><div class="card-title">Active Session</div></div>
+                <div class="card-body">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.9rem;">Browser / Device</div>
+                            <div style="font-size: 0.75rem; color: var(--text3);">IP: {{ request.META.REMOTE_ADDR }}</div>
+                        </div>
+                        <span class="badge badge-green">CURRENT SESSION</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Pane -->
+        <div id="pane-api" class="settings-pane" style="display:none;">
+            <div class="card">
+                <div class="card-header"><div class="card-title">Workspace Developer Access</div></div>
+                <div class="card-body">
+                    <p style="font-size: 0.85rem; color: var(--text2); margin-bottom: 20px;">Integrate your CRM workspace with 3rd party execution engines using these keys.</p>
+                    
+                    <div class="field" style="margin-bottom: 15px;">
+                        <label>CRM Tenant Slug</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" value="{{ crm_slug }}" style="background: var(--s2); font-family: var(--mono); font-weight: 700;" readonly>
+                            <button class="btn btn-secondary btn-sm" data-copy-value="{{ crm_slug|escape }}" onclick="copyVal(this.dataset.copyValue)">Copy</button>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>Secret API Key</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="password" value="{{ api_key }}" id="api-key-input" style="background: var(--s2); font-family: var(--mono);" readonly>
+                            <button class="btn btn-secondary btn-sm" onclick="toggleApiKey()">Show</button>
+                            <button class="btn btn-secondary btn-sm" onclick="copyVal(document.getElementById('api-key-input').value)">Copy</button>
+                        </div>
+                    </div>
+
+                    <div class="danger-zone">
+                        <h4 style="color: var(--red); font-size: 0.9rem; margin-bottom: 8px;">Rotate API Credentials</h4>
+                        <p style="font-size: 0.75rem; color: var(--text2); margin-bottom: 15px;">If you suspect your API key has been compromised, you should rotate it immediately. Old keys will be invalidated instantly.</p>
+                        <form method="POST" action="{% url 'crm_settings' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="rotate_api">
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Invalidate current key and generate a new one?')">Generate New API Key</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+{% endblock %}

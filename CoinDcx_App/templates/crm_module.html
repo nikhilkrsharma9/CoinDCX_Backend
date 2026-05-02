@@ -1,0 +1,603 @@
+﻿{% extends "crm_base.html" %}
+{% load static %}
+{% block title %}{{ config.title }} — CoinDCX CRM{% endblock %}
+{% block page_title %}{{ config.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'CoinDcx_App/css/crm_module.css' %}">
+{% endblock %}
+
+{% block extra_js %}
+<script id="crm-module-config" type="application/json">{"module":"{{ module|escapejs }}","method":"{{ config.method|escapejs }}","basePath":"{{ config.path|escapejs }}","userId":"{{ user.username|escapejs }}","crmSlug":"{{ crm_slug|escapejs }}","inrRate":"{{ inr_rate|default:'83'|escapejs }}","withdrawal_fee":"{{ withdrawal_fee|escapejs }}"}</script>
+<script src="{% static 'CoinDcx_App/js/crm_module.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+
+{% if module != "crypto-deposit" and module != "crypto-withdraw" %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>{{ config.title }}</h1>
+        <p>Back-office terminal · User <b>{{ user.username }}</b></p>
+    </div>
+</div>
+{% endif %}
+
+{% if module == "market-feed" or module == "prices" %}
+<!-- ── Live Market Feed ── -->
+<div class="card" style="height:calc(100vh - 160px);min-height:600px;display:flex;flex-direction:column">
+    <div class="card-header">
+        <div>
+            <div class="card-title">Live Market Analytics</div>
+            <div class="card-subtitle">Real-time prices streamed from backend</div>
+        </div>
+        <div class="live-badge"><span class="live-dot"></span>Streaming</div>
+    </div>
+    <div style="flex:1;overflow:hidden;min-height:0">
+        <iframe src="/market/embed/" title="Market Feed" style="width:100%;height:100%;border:none"></iframe>
+    </div>
+</div>
+
+{% elif module == "position-list" %}
+<div class="card" style="margin-top:16px">
+    <div class="card-header">
+        <div>
+            <div class="card-title">Exposure Book</div>
+            <div class="card-subtitle">Live book summary for the active client</div>
+        </div>
+    </div>
+    <div class="card-body position-open-snapshot">
+        <div class="snapshot-hero">
+            <div>
+                <div class="snapshot-symbol" id="workspace-symbol">Exposure Overview</div>
+                <div class="snapshot-sub" id="workspace-sub">Open risk, working orders, and recent settlements</div>
+            </div>
+            <div class="snapshot-price" id="workspace-price">$0.00</div>
+        </div>
+        <div class="snapshot-grid">
+            <div class="snapshot-box accent"><span>Open Positions</span><strong id="workspace-change">—</strong></div>
+            <div class="snapshot-box"><span>Open Orders</span><strong id="workspace-volume">—</strong></div>
+            <div class="snapshot-box danger"><span>Margin Locked</span><strong id="workspace-bid">—</strong></div>
+            <div class="snapshot-box success"><span>Closed Trades</span><strong id="workspace-ask">—</strong></div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+    <div class="card-header">
+        <div>
+            <div class="card-title">Execution Monitor</div>
+            <div class="card-subtitle">Open positions, pending orders, and closed trades in one advanced workspace</div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="monitor-tabs">
+            <button class="workspace-tab active" data-workspace-tab="positions" type="button">Positions</button>
+            <button class="workspace-tab" data-workspace-tab="orders" type="button">Open Orders</button>
+            <button class="workspace-tab" data-workspace-tab="history" type="button">Trade History</button>
+        </div>
+        <div class="table-scroll workspace-panel active" id="workspace-panel-positions">
+            <table class="data-table">
+                <thead>
+                    <tr><th>ID</th><th>Symbol</th><th>Type</th><th>Side</th><th>Entry</th><th>Qty</th><th>Lev</th><th>Opened</th><th>Liq</th><th>Action</th></tr>
+                </thead>
+                <tbody id="workspace-positions-body"><tr><td colspan="10">Loading...</td></tr></tbody>
+            </table>
+        </div>
+        <div class="table-scroll workspace-panel" id="workspace-panel-orders">
+            <table class="data-table">
+                <thead>
+                    <tr><th>ID</th><th>Symbol</th><th>Type</th><th>Order</th><th>Qty</th><th>Margin</th><th>Price</th><th>Created</th><th>Action</th></tr>
+                </thead>
+                <tbody id="workspace-orders-body"><tr><td colspan="9">Loading...</td></tr></tbody>
+            </table>
+        </div>
+        <div class="table-scroll workspace-panel" id="workspace-panel-history">
+            <table class="data-table">
+                <thead>
+                    <tr><th>ID</th><th>Symbol</th><th>Type</th><th>Side</th><th>Status</th><th>Opened</th><th>Closed</th><th>Qty</th><th>PnL</th></tr>
+                </thead>
+                <tbody id="workspace-history-body"><tr><td colspan="9">Loading...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% elif module != "crypto-deposit" and module != "crypto-withdraw" %}
+<!-- ── Standard CRM Module ── -->
+<div class="grid-2" style="align-items:start">
+
+    <!-- Left: Form Panel -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">{{ config.title }}</div>
+                <div class="card-subtitle">Complete the fields below and execute</div>
+            </div>
+            <span class="badge {% if config.method == 'GET' %}badge-blue{% else %}badge-green{% endif %}">
+                {{ config.method }}
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="form-grid">
+
+                <!-- Active User (readonly) -->
+                <div class="field">
+                    <label>Active User</label>
+                    <input type="text" value="{{ user.username }}" disabled>
+                </div>
+
+                {% if module == "position-open" %}
+                <div class="trading-panel">
+                    <div class="trading-panel-header">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header-icon">
+                            <defs>
+                                <linearGradient id="panel-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="var(--accent)" />
+                                    <stop offset="100%" stop-color="var(--green)" />
+                                </linearGradient>
+                            </defs>
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" stroke="url(#panel-gradient)" />
+                        </svg>
+                        Trade Setup
+                    </div>
+
+                <!-- Trading Type Card Selector -->
+                <div class="field">
+                    <label>Trading Type</label>
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:2px" id="type-cards">
+                        <div class="type-card active" data-val="spot" onclick="selectType('spot')">
+                            <div class="tc-icon" style="color:var(--accent)">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="M12 6v6l4 2" />
+                                </svg>
+                            </div>
+                            <div class="tc-name">Spot</div>
+                            <div class="tc-sub">1x · No liq.</div>
+                        </div>
+                        <div class="type-card" data-val="margin" onclick="selectType('margin')">
+                            <div class="tc-icon" style="color:var(--yellow)">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                                    <path d="M2 17l10 5 10-5" />
+                                    <path d="M2 12l10 5 10-5" />
+                                </svg>
+                            </div>
+                            <div class="tc-name">Margin</div>
+                            <div class="tc-sub">Up to 20x</div>
+                        </div>
+                        <div class="type-card" data-val="futures" onclick="selectType('futures')">
+                            <div class="tc-icon" style="color:var(--green)">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                                </svg>
+                            </div>
+                            <div class="tc-name">Futures</div>
+                            <div class="tc-sub">Up to 100x</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="trading_type" value="margin">
+                </div>
+
+                <div class="trade-grid-2">
+                    <div class="field" style="grid-column:1 / -1">
+                        <label>Symbol / Pair + Price</label>
+                        <div class="pair-combo-wrap">
+                            <div class="pair-combo-box">
+                                <input id="symbol" type="text" placeholder="Search symbol..." autocomplete="off">
+                                <select id="price" disabled>
+                                    <option value="">Loading price…</option>
+                                </select>
+                            </div>
+                            <div id="symbol-overlay" class="symbol-overlay" hidden>
+                                <div id="symbol-overlay-head" class="symbol-overlay-head">Markets</div>
+                                <div id="symbol-overlay-list" class="symbol-overlay-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trade-grid-2">
+                    <div class="field">
+                        <label>Direction</label>
+                        <div class="trade-direction-grid">
+                            <button class="dir-btn green" data-side="long" onclick="selectSide('long')">▲
+                                Long</button>
+                            <button class="dir-btn red" data-side="short" onclick="selectSide('short')">▼ Short</button>
+                        </div>
+                        <input type="hidden" id="side" value="">
+                    </div>
+                </div>
+
+                <div class="trade-grid-2">
+                    <div class="field">
+                        <label>Quantity</label>
+                        <input id="quantity" type="number" min="0.00000001" step="0.00000001" placeholder="e.g. 0.01">
+                    </div>
+                    <div class="field" id="leverage-field">
+                        <label>Leverage</label>
+                        <select id="leverage">
+                            <option value="" selected disabled>Select...</option>
+                            <option value="1">1x</option>
+                            <option value="2">2x</option>
+                            <option value="3">3x</option>
+                            <option value="5">5x</option>
+                            <option value="10">10x</option>
+                            <option value="20">20x</option>
+                            <option value="50">50x</option>
+                            <option value="100">100x</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Trade Preview -->
+                <div id="trade-preview" class="trade-preview-box">
+                    <div>
+                        <div class="trade-preview-label">
+                            Est. Position</div>
+                        <div class="mono" style="font-size:.9rem;font-weight:600" id="prev-size">—</div>
+                    </div>
+                    <div>
+                        <div class="trade-preview-label" id="preview-margin-label">
+                            Margin Used</div>
+                        <div class="mono" style="font-size:.9rem;font-weight:600" id="prev-margin">—</div>
+                    </div>
+                </div>
+                </div>
+                {% endif %}
+
+                {% if module == "position-close" %}
+                <div class="field">
+                    <label>Position ID to Close</label>
+                    <input id="position_id" type="number" min="1" step="1" placeholder="Enter Position ID">
+                </div>
+                <div
+                    style="background:var(--red-bg);border:1px solid rgba(246,70,93,.2);border-radius:8px;padding:12px;font-size:.78rem;color:var(--red)">
+                    ⚠ Irreversible. Confirm the position ID before executing closure.
+                </div>
+                {% endif %}
+
+                <!-- Action Buttons -->
+                <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:4px">
+                    <button id="run-btn" class="btn btn-primary" onclick="runAction()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="5 3 19 12 5 21 5 3" />
+                        </svg>
+                        <span id="run-btn-text">{{ config.title }}</span>
+                    </button>
+                    <button class="btn btn-secondary"
+                        onclick="document.getElementById('terminal').textContent='Cleared.'">
+                        Clear
+                    </button>
+                </div>
+
+            </div>
+            <!-- Terminal Output -->
+            <div class="terminal" id="terminal">Awaiting instruction…</div>
+        </div>
+    </div>
+
+    <!-- Right: Guide Panel -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Guide</div>
+                <div class="card-subtitle">Controls, risk notes, expected behavior</div>
+            </div>
+        </div>
+        <div class="card-body">
+
+            {% if module == "wallet-create" %}
+            <p style="color:var(--text2);font-size:.8rem;line-height:1.7;margin-bottom:12px">Creates a new internal
+                wallet for a client account if one doesn't exist.</p>
+            <p style="color:var(--text2);font-size:.8rem;margin-bottom:10px">Each user can hold exactly one wallet. The
+                wallet tracks:</p>
+            <div style="display:flex;flex-direction:column;gap:8px">
+                <div class="guide-box">
+                    <b>Balance</b>
+                    <p>Total including locked margin</p>
+                </div>
+                <div class="guide-box green">
+                    <b>Available</b>
+                    <p>Free to deploy into trades</p>
+                </div>
+                <div class="guide-box yellow">
+                    <b>Locked</b>
+                    <p>Currently collateralizing open positions</p>
+                </div>
+            </div>
+
+            {% elif module == "wallet-detail" %}
+            <p style="color:var(--text2);font-size:.8rem;line-height:1.7;margin-bottom:12px">Retrieve real-time balance
+                information for the active user's wallet.</p>
+            <p style="color:var(--text2);font-size:.8rem;line-height:1.7">Use this to verify funds before executing
+                large trades or deposits.</p>
+
+            {% elif module == "wallet-add" %}
+            <p style="color:var(--text2);font-size:.8rem;line-height:1.7;margin-bottom:12px">Credit USD funds directly
+                into a client's available wallet balance.</p>
+            <div class="guide-box yellow">
+                <b>Internal Operation</b>
+                <p>Funds are credited immediately and can be deployed into Spot, Margin, or Futures positions.</p>
+            </div>
+
+            {% elif module == "position-open" %}
+            <div style="display:flex;flex-direction:column;gap:10px">
+                <div class="guide-box">
+                    <b>Spot Trading</b>
+                    <p>Buy and hold actual assets at 1:1. No leverage, no liquidation risk. Long only.</p>
+                </div>
+                <div class="guide-box yellow">
+                    <b>Margin Trading</b>
+                    <p>Borrow funds to amplify position size. Both long & short. 5% maintenance margin.</p>
+                </div>
+                <div class="guide-box green">
+                    <b>Futures Trading</b>
+                    <p>Synthetic perpetual contracts. Up to 100x leverage. 0.5% MMR — tightest liquidation threshold.
+                    </p>
+                </div>
+                <div
+                    style="margin-top:4px;padding:10px;background:var(--s2);border-radius:6px;font-size:.72rem;color:var(--text3)">
+                    💡 Tip: Use the Pro Trading Terminal for the full exchange experience with order book and chart.
+                </div>
+                <a href="/crm/market-feed/" class="btn btn-primary" style="justify-content:center">Open Market Feed →</a>
+            </div>
+
+            {% elif module == "position-list" %}
+            <p style="color:var(--text2);font-size:.8rem;line-height:1.7;margin-bottom:12px">Lists all currently open
+                positions for the active user.</p>
+            <p style="color:var(--text2);font-size:.8rem;line-height:1.7">Includes entry price, quantity, leverage,
+                margin allocated, and liquidation threshold for each position.</p>
+
+            {% elif module == "position-close" %}
+            <p style="color:var(--text2);font-size:.8rem;line-height:1.7;margin-bottom:12px">Force-close or settle an
+                open position by ID.</p>
+            <div class="guide-box green">
+                <b>Settlement Process</b>
+                <p>Realized PnL is calculated at current market price, locked margin is released back to wallet, and the
+                    position is marked as closed.</p>
+            </div>
+            <div class="guide-box red" style="margin-top:10px">
+                <b>⚠ Irreversible</b>
+                <p>Always confirm the position ID before executing. This action cannot be undone.</p>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+{% endif %}
+
+
+
+{% if module == "crypto-deposit" or module == "crypto-withdraw" %}
+<!-- ═══ CRYPTO GATEWAY UI ═══ -->
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>{% if module == "crypto-deposit" %}Crypto Deposit Gateway{% else %}Crypto Withdrawal{% endif %}</h1>
+        <p>Back-office terminal &middot; User <b>{{ user.username }}</b></p>
+    </div>
+</div>
+
+<div class="crypto-hero-strip">
+    <div class="crypto-hero-card">
+        <span class="crypto-hero-label">Transfer Mode</span>
+        <strong>{% if module == "crypto-deposit" %}On-chain Deposit{% else %}External Withdrawal{% endif %}</strong>
+        <small>{% if module == "crypto-deposit" %}Generate wallet address and wait for confirmations{% else %}Choose network, review fees, then submit transfer request{% endif %}</small>
+    </div>
+    <div class="crypto-hero-card">
+        <span class="crypto-hero-label">Settlement Rail</span>
+        <strong>NOWPayments</strong>
+        <small>Major networks: BTC, ERC20, TRC20, SOL, XRP</small>
+    </div>
+    <div class="crypto-hero-card">
+        <span class="crypto-hero-label">Execution</span>
+        <strong>{% if module == "crypto-deposit" %}Auto Credit{% else %}Compliance Review{% endif %}</strong>
+        <small>{% if module == "crypto-deposit" %}Wallet updates after chain confirmation{% else %}Broadcast follows approval and risk checks{% endif %}</small>
+    </div>
+</div>
+
+<div class="grid-2 crypto-flow-grid">
+    <div class="crypto-main-column">
+        <!-- Step 1: Coin Selector -->
+        <div class="card crypto-step-card crypto-step-card-hero">
+            <div class="card-header">
+                <div>
+                    <div class="crypto-step-kicker">Asset Selection</div>
+                    <div class="card-title">Step 1 &mdash; Select Coin + Network</div>
+                    <div class="card-subtitle">Choose the exact asset on the exact transfer network once</div>
+                </div>
+                <span class="badge badge-green">NOWPayments</span>
+            </div>
+            <div class="card-body">
+                <div class="coin-grid" id="coin-grid"></div>
+            </div>
+        </div>
+
+        <!-- Step 2: Amount + Action -->
+        <div class="card crypto-step-card">
+            <div class="card-header">
+                <div>
+                    <div class="crypto-step-kicker">Transfer Setup</div>
+                    <div class="card-title">Step 2 &mdash; {% if module == "crypto-deposit" %}Set Amount{% else %}Withdrawal Details{% endif %}</div>
+                    <div class="card-subtitle" id="step2-sub">Select a coin above first</div>
+                </div>
+            </div>
+            <div class="card-body crypto-step-body">
+                <div class="form-grid crypto-form-layout">
+                    <div class="crypto-form-section">
+                        <div class="field">
+                            <label class="crypto-amount-label-row">
+                                <span>Amount</span>
+                                <span class="crypto-fiat-toggle" id="crypto-fiat-toggle">
+                                    <span id="crypto-available-bal" style="margin-right:12px;color:var(--text2);font-weight:400;font-size:.75rem">Available: —</span>
+                                    <button type="button" class="crypto-fiat-btn active" data-fiat="INR">INR</button>
+                                    <button type="button" class="crypto-fiat-btn" data-fiat="USD">USD</button>
+                                </span>
+                            </label>
+                            <div class="crypto-input-wrap">
+                                <span class="crypto-currency-prefix" id="crypto-currency-prefix">₹</span>
+                                <input id="crypto-amount" type="number" min="1" step="1" value="100"
+                                    class="crypto-amount-input" oninput="updateCryptoPreview()">
+                            </div>
+                            <div class="crypto-fiat-note" id="crypto-fiat-note">Converted internally before transfer execution.</div>
+                        </div>
+                    </div>
+                    {% if module == "crypto-withdraw" %}
+                    <div class="crypto-form-section">
+                        <div class="field crypto-address-field"><label>Destination Wallet Address</label><input id="crypto-address" type="text"
+                                placeholder="e.g. TJRabPrwbZy45sbavfcjinPJC2Cbj7enRJ (USDT TRC20)"></div>
+                        <div class="crypto-warning-banner">
+                            &#9888; Double-check the address and network before submitting. Wrong address = permanent loss
+                            of funds.</div>
+                    </div>
+                    {% endif %}
+                    <div class="crypto-form-section">
+                        <div class="crypto-quick-grid">
+                            <button class="deposit-quick" data-inr="1000" data-usd="12.05" onclick="setAmt(this.dataset.inr, this.dataset.usd)">₹1K</button>
+                            <button class="deposit-quick" data-inr="2500" data-usd="30.12" onclick="setAmt(this.dataset.inr, this.dataset.usd)">₹2.5K</button>
+                            <button class="deposit-quick" data-inr="5000" data-usd="60.24" onclick="setAmt(this.dataset.inr, this.dataset.usd)">₹5K</button>
+                            <button class="deposit-quick" data-inr="10000" data-usd="120.48" onclick="setAmt(this.dataset.inr, this.dataset.usd)">₹10K</button>
+                        </div>
+                    </div>
+                    <div class="crypto-form-section">
+                        <div class="crypto-preview-grid">
+                            <div class="crypto-preview-card accent">
+                                <div class="amt-lbl" id="preview-primary-label">INR Value</div>
+                                <div class="mono crypto-preview-value accent" id="prev-usd">
+                                    ₹100.00</div>
+                            </div>
+                            <div class="crypto-preview-card">
+                                <div class="amt-lbl">{% if module == "crypto-deposit" %}You Send{% else %}Fee (<span id="wd-fee-display">0.5</span>%){% endif %}</div>
+                                <div class="mono crypto-preview-value"
+                                    id="prev-crypto">&mdash;</div>
+                            </div>
+                            <div class="crypto-preview-card success">
+                                <div class="amt-lbl">{% if module == "crypto-deposit" %}Network{% else %}You Receive{% endif %}</div>
+                                <div class="mono crypto-preview-value success" id="prev-net">
+                                    &mdash;</div>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="crypto-submit-btn" class="btn btn-primary crypto-submit-btn" onclick="submitCrypto()" disabled>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            style="width:16px;height:16px">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M8 12l4 4 4-4M12 8v8" />
+                        </svg>
+                        {% if module == "crypto-deposit" %}Generate Deposit Address{% else %}Submit Withdrawal Request{% endif %}
+                    </button>
+                    <div class="terminal" id="crypto-terminal">Select a coin and enter an amount to continue&hellip;
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if module == "crypto-deposit" %}
+        <div class="card crypto-step-card" id="address-panel" style="display:none">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">&#10003; Deposit Address Generated</div>
+                    <div class="card-subtitle">Send exact amount to this address. Credited after on-chain confirmation.
+                    </div>
+                </div>
+                <div class="live-badge" id="dep-status-badge"><span class="live-dot"></span>Waiting</div>
+            </div>
+            <div class="card-body crypto-address-body">
+                <div class="crypto-address-summary">
+                    <div class="crypto-address-stat">
+                        <div class="amt-lbl">Send Exactly</div>
+                        <div class="mono crypto-address-value accent"
+                            id="addr-pay-amount">&mdash;</div>
+                    </div>
+                    <div class="crypto-address-stat">
+                        <div class="amt-lbl">Currency / Network</div>
+                        <div class="crypto-address-network" id="addr-currency">&mdash;</div>
+                    </div>
+                </div>
+                <div class="crypto-address-card">
+                    <div class="amt-lbl crypto-address-label">Deposit Address</div>
+                    <div class="address-box"><span id="addr-address-text">&mdash;</span><button class="copy-btn"
+                            onclick="copyAddr()">Copy</button></div>
+                </div>
+                <div class="crypto-network-warning">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--yellow)" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 8v4M12 16h.01" />
+                    </svg>
+                    <div class="crypto-network-warning-text">Only send <b id="addr-coin-warn"
+                            style="color:var(--text)">&mdash;</b> on the <b id="addr-net-warn"
+                            style="color:var(--text)">&mdash;</b> network. Sending other coins = permanent loss.</div>
+                </div>
+                <div class="crypto-address-actions">
+                    <button class="btn btn-secondary crypto-address-action"
+                        onclick="pollStatus()">&#8635; Refresh Status</button>
+                    <button class="btn btn-secondary crypto-address-action"
+                        onclick="document.getElementById('address-panel').style.display='none'">Close</button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right: Guide + History -->
+    <div class="crypto-side-column">
+        <div class="card crypto-history-card">
+            <div class="card-header">
+                <div class="card-title">Recent {% if module == "crypto-deposit" %}Deposits{% else %}Withdrawals{% endif %}</div>
+                <button class="topbar-btn" onclick="loadCryptoHistory()" style="font-size:.65rem">&#8635;
+                    Refresh</button>
+            </div>
+            <div class="card-body crypto-history-body" id="crypto-history">
+                <div style="font-size:.72rem;color:var(--text3)">Loading&hellip;</div>
+            </div>
+        </div>
+
+        <div class="card crypto-info-card">
+            <div class="card-header">
+                <div class="card-title">How It Works</div>
+            </div>
+            <div class="card-body crypto-guide-body">
+                {% if module == "crypto-deposit" %}
+                <div class="guide-box"><b>&#9312; Select Coin</b>
+                    <p>Choose the crypto you will send on a supported rail such as BTC, ETH/ERC20, USDT TRC-20, SOL, or XRP.</p>
+                </div>
+                <div class="guide-box green"><b>&#9313; Get Unique Address</b>
+                    <p>A one-time deposit address is generated via NOWPayments blockchain processing.</p>
+                </div>
+                <div class="guide-box yellow"><b>&#9314; Send On-Chain</b>
+                    <p>Send the exact crypto amount to the shown address. Match network precisely.</p>
+                </div>
+                <div class="guide-box"><b>&#9315; Auto-Credit</b>
+                    <p>Wallet credited automatically in USD equivalent after blockchain confirmation.</p>
+                </div>
+                {% else %}
+                <div class="guide-box"><b>&#9312; Select Coin + Amount</b>
+                    <p>Choose the crypto to receive and how much USD to convert.</p>
+                </div>
+                <div class="guide-box yellow"><b>&#9313; 0.5% Exchange Fee</b>
+                    <p>Deducted and locked. Returned if withdrawal fails compliance review.</p>
+                </div>
+                <div class="guide-box green"><b>&#9314; Admin Approval</b>
+                    <p>Reviewed within 24h for AML/KYC compliance before broadcast to blockchain.</p>
+                </div>
+                <div class="guide-box red"><b>&#9888; Irreversible</b>
+                    <p>Crypto sent to wrong addresses cannot be recovered. Triple-check always.</p>
+                </div>
+                {% endif %}
+                <div class="crypto-provider-note">
+                    &#9889; Powered by <b style="color:var(--text)">NOWPayments</b> — active transfer rails in this desk:
+                    BTC, ERC20, TRC20, SOL, and XRP.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endif %}
+{% endblock %}

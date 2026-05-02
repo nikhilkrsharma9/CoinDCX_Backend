@@ -1,0 +1,177 @@
+{% extends "crm_admin_base.html" %}
+{% load static %}
+{% block title %}Currency Config — Admin Master{% endblock %}
+{% block page_title %}Currency Configuration{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'CoinDcx_App/css/crm_admin_settings.css' %}">
+<style>
+    .bonus-form {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+    .fee-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--text3);
+        text-transform: uppercase;
+        margin-bottom: 4px;
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="config-container">
+    
+    <!-- Exchange Rate section -->
+    <div class="bonus-container">
+        <div class="bonus-info">
+            <h3>USD to INR Conversion</h3>
+            <p>Set the global exchange rate used for wallet balances and payment estimates across the platform.</p>
+        </div>
+        <form action="{% url 'crm_admin_update_global_inr' %}" method="POST" class="bonus-form">
+            {% csrf_token %}
+            <div>
+                <span class="fee-label">INR Rate</span>
+                <div style="position: relative; display: flex; align-items: center; width: 140px;">
+                    <span style="position: absolute; left: 12px; font-weight: 700; color: var(--text3); font-size: 1rem;">₹</span>
+                    <input type="number" name="inr_value" step="0.01" value="{{ inr_rate }}" style="width: 100%; padding: 12px 16px 12px 30px; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 1rem; font-weight: 700; text-align: center;">
+                </div>
+            </div>
+            <button type="submit" class="btn-submit">Update</button>
+        </form>
+    </div>
+
+    <!-- Crypto Table Card -->
+    <form action="{% url 'crm_admin_update_currencies' %}" method="POST" id="config-form">
+        {% csrf_token %}
+        <input type="hidden" name="currencies_json" id="json-output">
+        
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <div class="admin-card-title">Asset Gateway</div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <button type="button" class="add-btn" onclick="addNewRow()">+ Add Asset</button>
+                    <button type="submit" class="btn-submit">Update Assets</button>
+                </div>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="coin-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px; text-align: center;">Live</th>
+                            <th style="width: 50px; text-align: center;">View</th>
+                            <th>Asset Name</th>
+                            <th style="width: 120px;">Symbol</th>
+                            <th style="width: 120px;">Network</th>
+                            <th style="width: 80px;">Char</th>
+                            <th style="width: 80px;">HEX</th>
+                            <th style="width: 50px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="coin-list">
+                        {% for coin in featured_currencies %}
+                        <tr class="asset-row">
+                            <td style="text-align: center;">
+                                <label class="switch">
+                                    <input type="checkbox" class="c-enabled" {% if coin.enabled != False %}checked{% endif %}>
+                                    <span class="slider"></span>
+                                </label>
+                            </td>
+                            <td><div class="preview-circle" style="background: {{ coin.color }}">{{ coin.icon }}</div></td>
+                            <td><input type="text" class="compact-input c-name" value="{{ coin.name }}" oninput="syncPreview(this)"></td>
+                            <td><input type="text" class="compact-input c-symbol" value="{{ coin.symbol }}" placeholder="btc"></td>
+                            <td><input type="text" class="compact-input c-network" value="{{ coin.network }}" placeholder="btc"></td>
+                            <td><input type="text" class="compact-input c-icon" value="{{ coin.icon }}" maxlength="1" oninput="syncPreview(this)"></td>
+                            <td><input type="color" class="c-color" value="{{ coin.color }}" oninput="syncPreview(this)"></td>
+                            <td style="text-align: center;">
+                                <button type="button" class="btn-icon" onclick="deleteRow(this)">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+
+    <div style="margin-top: 20px; font-size: 0.75rem; color: var(--text3); font-family: var(--mono); text-align: center;">
+        Status: <span style="color: #00c087;">● System Synchronized</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function syncPreview(el) {
+        const row = el.closest('tr');
+        const icon = row.querySelector('.c-icon').value || '?';
+        const color = row.querySelector('.c-color').value;
+        const preview = row.querySelector('.preview-circle');
+        preview.textContent = icon;
+        preview.style.background = color;
+    }
+
+    function deleteRow(btn) {
+        const row = btn.closest('tr');
+        if (document.querySelectorAll('.asset-row').length > 1) {
+            row.style.opacity = '0';
+            setTimeout(() => row.remove(), 200);
+        }
+    }
+
+    function addNewRow() {
+        const tbody = document.getElementById('coin-list');
+        const html = `
+            <tr class="asset-row" style="opacity:0; transition: 0.3s;">
+                <td style="text-align: center;">
+                    <label class="switch">
+                        <input type="checkbox" class="c-enabled" checked>
+                        <span class="slider"></span>
+                    </label>
+                </td>
+                <td><div class="preview-circle" style="background: #4e6380">?</div></td>
+                <td><input type="text" class="compact-input c-name" placeholder="Name" oninput="syncPreview(this)"></td>
+                <td><input type="text" class="compact-input c-symbol" placeholder="sym"></td>
+                <td><input type="text" class="compact-input c-network" placeholder="net"></td>
+                <td><input type="text" class="compact-input c-icon" placeholder="?" maxlength="1" oninput="syncPreview(this)"></td>
+                <td><input type="color" class="c-color" value="#4e6380" oninput="syncPreview(this)"></td>
+                <td style="text-align: center;">
+                    <button type="button" class="btn-icon" onclick="deleteRow(this)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    </button>
+                </td>
+            </tr>
+        `;
+        tbody.insertAdjacentHTML('beforeend', html);
+        const last = tbody.lastElementChild;
+        setTimeout(() => last.style.opacity = '1', 10);
+    }
+
+    document.getElementById('config-form').addEventListener('submit', function(e) {
+        const data = [];
+        document.querySelectorAll('.asset-row').forEach(row => {
+            data.push({
+                enabled: row.querySelector('.c-enabled').checked,
+                name: row.querySelector('.c-name').value.trim(),
+                symbol: row.querySelector('.c-symbol').value.toLowerCase().trim(),
+                network: row.querySelector('.c-network').value.toLowerCase().trim(),
+                icon: row.querySelector('.c-icon').value.trim() || '?',
+                color: row.querySelector('.c-color').value
+            });
+        });
+
+        const valid = data.filter(c => c.name && c.symbol);
+        if (!valid.length) {
+            e.preventDefault();
+            alert("At least one valid asset is required.");
+            return;
+        }
+        document.getElementById('json-output').value = JSON.stringify(valid);
+    });
+</script>
+{% endblock %}

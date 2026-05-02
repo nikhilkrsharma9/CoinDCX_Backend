@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up — CoinDCX CRM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script src="{% static 'CoinDcx_App/js/crm_signup_head.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'CoinDcx_App/css/crm_signup.css' %}">
+</head>
+
+<body>
+    <!-- Theme button -->
+    <button class="theme-btn" id="theme-btn">
+        Theme
+    </button>
+
+    <!-- Signup Card -->
+    <div class="login-wrap">
+        <div class="login-logo">
+            <div class="logo-icon">₿</div>
+            <div class="logo-name">Coin<span>DCX</span></div>
+        </div>
+
+        <div class="login-card">
+            <div class="login-title">Create CRM Account</div>
+            <div class="login-sub">Sign up to start managing your trading operations.</div>
+
+            <form method="POST">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div class="error-box">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+                
+                {% for field in form %}
+                <div class="field">
+                    <label>{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <span class="helptext">{{ field.help_text }}</span>
+                    {% endif %}
+                    {% if field.errors %}
+                        <div style="color:var(--red); font-size: 0.7rem; margin-top: 4px;">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                
+                <button type="submit" class="btn-login">Create Account →</button>
+            </form>
+
+            <div class="login-footer" style="margin-top:20px; border-top: 1px solid var(--border); padding-top: 20px;">
+                Already have an account? <a href="/crm/login/">Sign In →</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'CoinDcx_App/js/crm_signup.js' %}" defer></script>
+</body>
+
+</html>

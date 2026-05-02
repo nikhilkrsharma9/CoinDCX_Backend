@@ -1,0 +1,51 @@
+{% extends "crm_admin_base.html" %}
+{% load static %}
+{% block title %}Master Admin — CoinDCX CRM{% endblock %}
+{% block page_title %}Platform Overview{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'CoinDcx_App/css/crm_admin_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="stat-grid">
+    <div class="stat-item">
+        <span class="stat-val">{{ total_users }}</span>
+        <span class="stat-lbl">Registered Users</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-val">{{ total_referrals }}</span>
+        <span class="stat-lbl">Successful Referrals</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-val">{{ ref_bonus }}</span>
+        <span class="stat-lbl">Active Referral Bonus</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-val">{{ trade_bonus }}%</span>
+        <span class="stat-lbl">Global Profit Bonus</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-val">{{ total_deposits }}</span>
+        <span class="stat-lbl">Completed Deposits</span>
+        <a href="{% url 'crm_admin_finance' %}" style="font-size: 0.6rem; color: var(--accent); text-decoration: none; position: absolute; bottom: 10px; right: 15px;">View Finance →</a>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div class="admin-card-title">Quick Actions & Platform Status</div>
+    </div>
+    <div style="padding: 24px; color: var(--text3); font-size: 0.9rem; line-height: 1.6;">
+        Welcome to the CoinDCX Master Admin Console. From here, you can monitor platform activity, manage users, and adjust global configuration rules.
+        <br><br>
+        Use the sidebar to navigate between sections:
+        <ul style="margin-left: 20px; margin-top: 10px;">
+            <li><strong>System Settings:</strong> Configure referral bonuses and global trade profit percentages.</li>
+            <li><strong>User Profiles:</strong> View registered users and set individual trade bonus overrides.</li>
+            <li><strong>Referral Logs:</strong> Track successful referral signups and reward history.</li>
+            <li><strong>Financial Desk:</strong> Monitor all crypto deposits and withdrawals.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

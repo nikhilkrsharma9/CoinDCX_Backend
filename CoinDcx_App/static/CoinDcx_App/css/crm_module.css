@@ -1,0 +1,1329 @@
+/* ── Trading Panel ── */
+    .trading-panel {
+        grid-column: 1 / -1;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.1);
+        margin-top: 8px;
+        transition: background 0.3s ease, border-color 0.3s ease;
+    }
+    .trading-panel.panel-spot {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(59, 130, 246, 0.02));
+        border-color: rgba(59, 130, 246, 0.2);
+    }
+    .trading-panel.panel-margin {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(245, 158, 11, 0.02));
+        border-color: rgba(245, 158, 11, 0.2);
+    }
+    .trading-panel.panel-futures {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(16, 185, 129, 0.02));
+        border-color: rgba(16, 185, 129, 0.2);
+    }
+    .trading-panel-header {
+        font-size: .85rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 4px;
+    }
+    .header-icon {
+        margin-right: -2px;
+    }
+
+    /* ── Type Card Selector ── */
+    .type-card {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 11px 10px;
+        cursor: pointer;
+        transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
+        background: linear-gradient(180deg, var(--s2), var(--s1));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03);
+        text-align: center;
+    }
+
+    .type-card:hover {
+        border-color: var(--border2);
+        background: linear-gradient(180deg, var(--s3), var(--s2));
+        transform: translateY(-1px);
+    }
+
+    .type-card.active {
+        border-color: var(--accent);
+        background: linear-gradient(180deg, rgba(59, 130, 246, .2), rgba(59, 130, 246, .08));
+        box-shadow: 0 10px 20px rgba(59, 130, 246, .18);
+    }
+
+    .tc-icon {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 6px
+    }
+
+    .tc-name {
+        font-size: .78rem;
+        font-weight: 700;
+        color: var(--text)
+    }
+
+    .tc-sub {
+        font-size: .65rem;
+        color: var(--text3);
+        margin-top: 2px
+    }
+
+    .trade-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    #type-cards {
+        margin-top: 4px !important;
+    }
+
+    .pair-combo-box {
+        display: grid;
+        grid-template-columns: 1.35fr .65fr;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background: linear-gradient(180deg, var(--s2), var(--s1));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03);
+    }
+
+    .pair-combo-box input,
+    .pair-combo-box select {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        margin: 0;
+        min-height: 38px;
+    }
+
+    .pair-combo-box select {
+        border-left: 1px solid var(--border);
+    }
+
+    #price {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        background-image: none;
+        padding-right: 12px;
+        color: var(--text2);
+        font-weight: 600;
+        cursor: default;
+    }
+
+    #price:disabled {
+        opacity: 1;
+        color: var(--text2);
+    }
+
+    .pair-combo-box:focus-within {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent-bg);
+    }
+
+    .pair-combo-wrap {
+        position: relative;
+    }
+
+    .symbol-overlay {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: calc(35% + 1px);
+        width: auto;
+        min-width: 260px;
+        max-height: 260px;
+        border: 1px solid var(--border2);
+        border-radius: 10px;
+        background: var(--bg);
+        box-shadow: var(--shadow-sm);
+        z-index: 120;
+        overflow: hidden;
+    }
+
+    .symbol-overlay-head {
+        padding: 9px 12px;
+        border-bottom: 1px solid var(--border);
+        font-size: .7rem;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: var(--text3);
+        background: linear-gradient(180deg, rgba(255, 255, 255, .02), rgba(255, 255, 255, 0));
+    }
+
+    .symbol-overlay-list {
+        max-height: 220px;
+        overflow: auto;
+        padding: 6px;
+        background: var(--bg);
+    }
+
+    .symbol-overlay-list::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .symbol-overlay-list::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .symbol-overlay-list::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 999px;
+    }
+
+    .symbol-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 10px;
+        border-radius: 7px;
+        color: var(--text);
+        font-weight: 700;
+        font-size: .86rem;
+        letter-spacing: .01em;
+        cursor: pointer;
+        border: 1px solid transparent;
+    }
+
+    .symbol-option:hover,
+    .symbol-option.active {
+        background: var(--accent-bg);
+        border-color: rgba(59, 130, 246, .28);
+        color: var(--text);
+    }
+
+    .symbol-option-base {
+        font-size: .7rem;
+        color: var(--text3);
+        font-weight: 700;
+    }
+
+    .symbol-option-main {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .symbol-option-price {
+        font-size: .76rem;
+        color: var(--text2);
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .symbol-empty {
+        padding: 10px;
+        color: var(--text3);
+        font-size: .8rem;
+    }
+
+    .trade-direction-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-top: 2px;
+    }
+
+    /* ── Dir Buttons ── */
+    .dir-btn {
+        padding: 10px 6px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: linear-gradient(180deg, var(--s2), var(--s1));
+        color: var(--text2);
+        font-size: .78rem;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: var(--font);
+        letter-spacing: .01em;
+        transition: all .16s ease;
+    }
+
+    .dir-btn:hover {
+        border-color: var(--border2);
+        color: var(--text);
+        transform: translateY(-1px);
+    }
+
+    .dir-btn.active.green {
+        background: var(--green);
+        border-color: var(--green);
+        color: #fff;
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+    }
+
+    .dir-btn.active.red {
+        background: var(--red);
+        border-color: var(--red);
+        color: #fff;
+        box-shadow: 0 6px 16px rgba(239, 68, 68, 0.25);
+    }
+
+    .trade-preview-box {
+        background: linear-gradient(180deg, var(--s2), var(--s1));
+        border: 1px dashed var(--border2);
+        border-radius: 12px;
+        padding: 16px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 4px 12px rgba(0,0,0,0.02);
+        margin-top: 4px;
+    }
+
+    .trade-preview-label {
+        font-size: .65rem;
+        color: var(--text2);
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        margin-bottom: 4px;
+        font-weight: 600;
+    }
+
+    /* ── Deposit Quick-Select Buttons ── */
+    .deposit-quick {
+        padding: 7px 4px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--s2);
+        color: var(--text2);
+        font-size: .78rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: var(--font);
+        transition: all .15s;
+    }
+
+    .deposit-quick:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--accent-bg);
+    }
+
+    /* ── Payment History Row ── */
+    .pay-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 10px;
+        border-radius: 6px;
+        background: var(--s2);
+        border: 1px solid var(--border);
+        font-size: .72rem;
+    }
+
+    .pay-row .pay-amount {
+        font-weight: 700;
+        color: var(--green);
+        font-family: var(--mono, monospace);
+    }
+
+    .pay-row .pay-status-paid {
+        color: var(--green);
+    }
+
+    .pay-row .pay-status-created {
+        color: var(--yellow);
+    }
+
+    .pay-row .pay-status-failed {
+        color: var(--red);
+    }
+
+    .position-open-snapshot {
+        display: grid;
+        gap: 14px;
+    }
+
+    .snapshot-hero {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-start;
+    }
+
+    .snapshot-symbol {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: var(--text);
+    }
+
+    .snapshot-sub {
+        margin-top: 4px;
+        color: var(--text3);
+    }
+
+    .snapshot-price {
+        font-family: var(--mono);
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: var(--accent);
+    }
+
+    .snapshot-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .snapshot-box {
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--s2);
+    }
+
+    .snapshot-box.accent {
+        background: linear-gradient(180deg, rgba(59,130,246,.14), rgba(59,130,246,.05));
+    }
+
+    .snapshot-box.success {
+        background: linear-gradient(180deg, rgba(34,197,94,.14), rgba(34,197,94,.05));
+    }
+
+    .snapshot-box.danger {
+        background: linear-gradient(180deg, rgba(239,68,68,.14), rgba(239,68,68,.05));
+    }
+
+    .snapshot-box span {
+        display: block;
+        margin-bottom: 6px;
+        font-size: .68rem;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: .05em;
+    }
+
+    .snapshot-box strong {
+        font-family: var(--mono);
+        color: var(--text);
+    }
+
+    .workspace-panel {
+        display: none;
+    }
+
+    .workspace-panel.active {
+        display: block;
+    }
+
+    .workspace-panel .data-table tbody tr:hover {
+        background: rgba(59,130,246,.06);
+    }
+
+    .workspace-panel .data-table th {
+        position: sticky;
+        top: 0;
+        background: var(--s2);
+        z-index: 1;
+    }
+
+    .monitor-tabs {
+        display: inline-flex;
+        gap: 6px;
+        padding: 6px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: linear-gradient(180deg, var(--s2), var(--s1));
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+        margin-bottom: 14px;
+    }
+
+    .workspace-tab {
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text2);
+        padding: 10px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 700;
+        font-size: .88rem;
+        letter-spacing: .01em;
+        transition: background .16s ease, color .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+    }
+
+    .workspace-tab:hover {
+        color: var(--text);
+        background: rgba(255,255,255,.03);
+        border-color: var(--border2);
+        transform: translateY(-1px);
+    }
+
+    .workspace-tab.active {
+        color: #fff;
+        background: linear-gradient(135deg, var(--accent), #5b9bff);
+        border-color: transparent;
+        box-shadow: 0 10px 18px rgba(59,130,246,.22);
+    }
+
+    @media (max-width: 900px) {
+        .snapshot-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .trade-grid-2 {
+            grid-template-columns: 1fr;
+        }
+
+        .pair-combo-box {
+            grid-template-columns: 1fr;
+        }
+
+        .pair-combo-box select {
+            border-left: 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .symbol-overlay {
+            right: 0;
+            min-width: 0;
+        }
+
+        .trade-preview-box {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* ── Dynamic Trade Buttons & Previews ── */
+    #run-btn.trade-spot { background: var(--accent); border-color: var(--accent); color: #fff; }
+    #run-btn.trade-spot:hover { filter: brightness(1.1); }
+    
+    #run-btn.trade-margin { background: var(--yellow); border-color: var(--yellow); color: #fff; }
+    #run-btn.trade-margin:hover { filter: brightness(0.9); }
+    
+    #run-btn.trade-futures { background: var(--green); border-color: var(--green); color: #fff; }
+    #run-btn.trade-futures:hover { filter: brightness(0.9); }
+
+    .trade-preview-box.preview-margin {
+        background: linear-gradient(180deg, rgba(245,158,11,.08), rgba(245,158,11,.02));
+        border-color: rgba(245,158,11,.3);
+    }
+    .trade-preview-box.preview-futures {
+        background: linear-gradient(180deg, rgba(16,185,129,.08), rgba(16,185,129,.02));
+        border-color: rgba(16,185,129,.3);
+    }
+    .trade-preview-box.preview-spot {
+        background: linear-gradient(180deg, rgba(59,130,246,.08), rgba(59,130,246,.02));
+        border-color: rgba(59,130,246,.3);
+    }
+
+    .coin-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        gap: 10px;
+        margin-top: 2px;
+        max-height: 214px;
+        overflow-y: scroll;
+        padding-top: 4px;
+        padding-right: 6px;
+        padding-bottom: 18px;
+        padding-left: 2px;
+        align-content: start;
+        scrollbar-gutter: stable;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(120, 145, 176, .45) transparent;
+    }
+
+    .coin-grid::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .coin-grid::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .coin-grid::-webkit-scrollbar-thumb {
+        background: rgba(120, 145, 176, .38);
+        border-radius: 999px;
+        border: 2px solid transparent;
+        background-clip: padding-box;
+    }
+
+    .coin-grid::-webkit-scrollbar-thumb:hover {
+        background: rgba(86, 118, 158, .55);
+        background-clip: padding-box;
+    }
+
+    .coin-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        min-height: 92px;
+        padding: 10px 8px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05));
+        box-shadow: var(--shadow-xs);
+        cursor: pointer;
+        transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+        text-align: center
+    }
+
+    .coin-card:hover {
+        border-color: var(--border2);
+        background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.08));
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm)
+    }
+
+    .coin-card.selected {
+        border-color: var(--accent);
+        background: linear-gradient(180deg, var(--accent-bg), rgba(255,255,255,.06));
+        box-shadow: 0 16px 34px rgba(22, 101, 216, .16)
+    }
+
+    .coin-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: .9rem;
+        font-weight: 800;
+        color: #fff;
+        flex-shrink: 0
+    }
+
+    .coin-sym {
+        font-size: .64rem;
+        font-weight: 700;
+        color: var(--text)
+    }
+
+    .coin-net {
+        font-size: .54rem;
+        color: var(--text3);
+        margin-top: 1px
+    }
+
+    .crypto-flow-grid {
+        align-items: start;
+        gap: 18px;
+        grid-template-columns: minmax(0, 1.6fr) minmax(320px, .8fr);
+    }
+
+    .crypto-hero-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin: 10px 0 18px;
+    }
+
+    .crypto-hero-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 16px 18px;
+        border-radius: 18px;
+        border: 1px solid rgba(22, 101, 216, .14);
+        background:
+            radial-gradient(circle at top right, rgba(255, 170, 40, .12), transparent 34%),
+            linear-gradient(180deg, rgba(255,255,255,.44), rgba(255,255,255,.16));
+        box-shadow: 0 16px 34px rgba(16, 38, 66, .08);
+        overflow: hidden;
+    }
+
+    .crypto-hero-card::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--accent), #18c57e, #ffb648);
+        opacity: .7;
+    }
+
+    .crypto-hero-label {
+        font-size: .62rem;
+        font-weight: 800;
+        letter-spacing: .11em;
+        text-transform: uppercase;
+        color: var(--text3);
+    }
+
+    .crypto-hero-card strong {
+        font-size: 1rem;
+        letter-spacing: -.02em;
+        color: var(--text);
+    }
+
+    .crypto-hero-card small {
+        font-size: .76rem;
+        line-height: 1.5;
+        color: var(--text2);
+    }
+
+    .crypto-main-column,
+    .crypto-side-column {
+        gap: 16px;
+    }
+
+    .crypto-main-column {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        align-items: stretch;
+    }
+
+    .crypto-main-column > .crypto-step-card-hero {
+        grid-column: 1;
+    }
+
+    .crypto-main-column > .crypto-step-card:not(.crypto-step-card-hero):not(#address-panel) {
+        grid-column: 2;
+    }
+
+    .crypto-main-column > #address-panel {
+        grid-column: 1 / -1;
+    }
+
+    .crypto-side-column {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .crypto-step-card,
+    .crypto-info-card,
+    .crypto-history-card {
+        overflow: hidden;
+        border-radius: 20px;
+        border: 1px solid rgba(158, 178, 205, .26);
+        background:
+            radial-gradient(circle at top right, rgba(255, 190, 72, .12), transparent 30%),
+            linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.2));
+        box-shadow: 0 22px 44px rgba(22, 40, 68, .09);
+    }
+
+    .crypto-main-column > .crypto-step-card {
+        height: 100%;
+    }
+
+    .crypto-side-column {
+        position: sticky;
+        top: 16px;
+        align-self: start;
+    }
+
+    .crypto-step-card-hero {
+        background:
+            radial-gradient(circle at top right, rgba(247, 147, 26, .18), transparent 32%),
+            radial-gradient(circle at bottom left, rgba(22, 101, 216, .10), transparent 26%),
+            linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,.24));
+    }
+
+    .crypto-step-card-hero .card-header {
+        border-bottom-color: rgba(165, 183, 208, .12);
+    }
+
+    .crypto-step-card .card-header,
+    .crypto-info-card .card-header,
+    .crypto-history-card .card-header {
+        padding: 16px 18px;
+        background: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,.08));
+        border-bottom: 1px solid rgba(165, 183, 208, .22);
+    }
+
+    .crypto-step-kicker {
+        margin-bottom: 5px;
+        font-size: .6rem;
+        font-weight: 800;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+        color: var(--text3);
+    }
+
+    .crypto-step-body,
+    .crypto-guide-body,
+    .crypto-history-body,
+    .crypto-address-body {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .crypto-step-card-hero .card-body {
+        padding-bottom: 18px;
+    }
+
+    .crypto-form-layout {
+        gap: 12px;
+    }
+
+    .crypto-form-section {
+        padding: 14px 0 0;
+        border-top: 1px solid rgba(165, 183, 208, .18);
+    }
+
+    .crypto-form-section:first-child {
+        border-top: 0;
+        padding-top: 0;
+    }
+
+    .crypto-input-wrap {
+        position: relative;
+    }
+
+    .crypto-currency-prefix {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text3);
+        font-weight: 700;
+    }
+
+    .crypto-amount-label-row {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .crypto-fiat-toggle {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px;
+        border-radius: 999px;
+        border: 1px solid rgba(176, 194, 220, .4);
+        background: rgba(255,255,255,.64);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.7);
+    }
+
+    .crypto-fiat-btn {
+        min-width: 50px;
+        height: 28px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--text2);
+        font-size: .7rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .crypto-fiat-btn.active {
+        background: linear-gradient(135deg, rgba(22,101,216,.18), rgba(22,101,216,.08));
+        color: var(--accent);
+        box-shadow: 0 6px 14px rgba(22, 101, 216, .12);
+    }
+
+    .crypto-fiat-note {
+        margin-top: 8px;
+        font-size: .68rem;
+        color: var(--text3);
+    }
+
+    .crypto-amount-input {
+        padding-left: 26px !important;
+        min-height: 52px;
+        border-radius: 16px !important;
+        border: 1px solid rgba(174, 192, 218, .44) !important;
+        background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(244,248,253,.78)) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.65);
+        font-size: 1.05rem !important;
+        font-weight: 700;
+    }
+
+    .crypto-address-field input {
+        font-family: var(--mono);
+        font-size: .78rem;
+        min-height: 48px;
+        border-radius: 16px !important;
+        border: 1px solid rgba(174, 192, 218, .44) !important;
+        background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(244,248,253,.78)) !important;
+    }
+
+    .crypto-warning-banner,
+    .crypto-network-warning {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 13px 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(240,180,41,.26);
+        background: linear-gradient(180deg, rgba(255, 189, 58, .10), rgba(255, 189, 58, .03));
+        font-size: .75rem;
+        color: var(--yellow);
+    }
+
+    .crypto-network-warning {
+        border-color: rgba(174, 192, 218, .32);
+        background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(243,247,252,.68));
+        color: var(--text3);
+    }
+
+    .crypto-network-warning-text {
+        font-size: .72rem;
+        line-height: 1.5;
+    }
+
+    .crypto-quick-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+    }
+
+    .deposit-quick {
+        min-height: 42px;
+        border-radius: 14px;
+        background: linear-gradient(180deg, rgba(255,255,255,.74), rgba(244,248,253,.8));
+        border: 1px solid rgba(176, 194, 220, .42);
+        color: var(--text2);
+        font-weight: 700;
+        box-shadow: 0 10px 22px rgba(20, 40, 68, .05);
+    }
+
+    .deposit-quick:hover {
+        border-color: rgba(76, 131, 212, .42);
+        color: var(--text);
+        transform: translateY(-1px);
+    }
+
+    .crypto-preview-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .crypto-preview-card,
+    .crypto-address-stat {
+        min-height: 74px;
+        padding: 14px 14px 12px;
+        border-radius: 18px;
+        border: 1px solid rgba(176, 194, 220, .36);
+        background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(244,247,252,.82));
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        box-shadow: 0 12px 24px rgba(18, 38, 64, .05);
+    }
+
+    .crypto-preview-card.accent {
+        border-color: rgba(22,101,216,.28);
+        background: linear-gradient(180deg, rgba(22,101,216,.14), rgba(232, 242, 255, .92));
+    }
+
+    .crypto-preview-card.success {
+        border-color: rgba(14,203,129,.26);
+        background: linear-gradient(180deg, rgba(14,203,129,.11), rgba(235, 252, 245, .92));
+    }
+
+    .crypto-preview-value {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--text);
+        letter-spacing: -.03em;
+    }
+
+    .crypto-preview-value.accent,
+    .crypto-address-value.accent {
+        color: var(--accent);
+    }
+
+    .crypto-preview-value.success {
+        color: var(--green);
+    }
+
+    .crypto-submit-btn {
+        width: 100%;
+        justify-content: center;
+        gap: 8px;
+        min-height: 46px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #f7931a, #e08a10) !important;
+        border-color: #f7931a !important;
+        box-shadow: 0 20px 38px rgba(247, 147, 26, .25);
+        font-size: .88rem;
+        font-weight: 800;
+        letter-spacing: -.01em;
+    }
+
+    .crypto-info-card .card-body .guide-box {
+        min-height: 82px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        border-radius: 18px;
+        border-left-width: 3px;
+        background: linear-gradient(180deg, rgba(255,255,255,.68), rgba(247,250,254,.82));
+    }
+
+    .crypto-address-summary {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .crypto-address-value {
+        font-size: 1.1rem;
+        font-weight: 800;
+    }
+
+    .crypto-address-network {
+        font-size: .88rem;
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .crypto-address-card {
+        padding: 14px;
+        border-radius: 18px;
+        border: 1px solid rgba(176, 194, 220, .34);
+        background: linear-gradient(180deg, rgba(255,255,255,.74), rgba(244,248,253,.72));
+    }
+
+    .crypto-address-label {
+        margin-bottom: 8px;
+    }
+
+    .crypto-address-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .crypto-address-action {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .crypto-provider-note {
+        padding: 13px 14px;
+        background: linear-gradient(180deg, rgba(255,255,255,.66), rgba(244,248,253,.74));
+        border-radius: 16px;
+        font-size: .72rem;
+        color: var(--text3);
+        border: 1px solid rgba(176, 194, 220, .3);
+    }
+
+    .address-box {
+        background: linear-gradient(180deg, rgba(246,249,254,.92), rgba(240,245,251,.92));
+        border: 1px solid rgba(176, 194, 220, .36);
+        border-radius: 16px;
+        padding: 16px 16px 18px;
+        font-family: var(--mono);
+        font-size: .74rem;
+        color: var(--text2);
+        word-break: break-all;
+        line-height: 1.6;
+        position: relative
+    }
+
+    .copy-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: var(--s3);
+        border: 1px solid var(--border2);
+        border-radius: 5px;
+        color: var(--text2);
+        font-size: .65rem;
+        padding: 3px 8px;
+        cursor: pointer;
+        font-family: var(--font);
+        transition: all .15s
+    }
+
+    .copy-btn:hover {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent)
+    }
+
+    .amt-lbl {
+        font-size: .62rem;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        margin-bottom: 4px
+    }
+
+    .status-pill {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box;
+        min-height: 32px;
+        padding: 7px 16px;
+        min-width: 108px;
+        border: 1px solid transparent !important;
+        border-radius: 999px !important;
+        font-size: .72rem !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+        white-space: nowrap;
+        letter-spacing: .02em;
+        text-transform: none !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+        vertical-align: middle;
+    }
+
+    .status-waiting {
+        background: var(--yellow-bg);
+        color: var(--yellow)
+    }
+
+    .status-finished {
+        background: var(--green-bg);
+        color: var(--green)
+    }
+
+    .status-closed {
+        background: rgba(239, 68, 68, 0.10) !important;
+        border-color: rgba(239, 68, 68, 0.22) !important;
+        color: #dc2626 !important;
+    }
+
+    .status-liquidated {
+        background: rgba(148, 163, 184, 0.14) !important;
+        border-color: rgba(148, 163, 184, 0.30) !important;
+        color: #475569 !important;
+    }
+
+    .status-neutral {
+        background: rgba(148, 163, 184, 0.12);
+        border-color: rgba(148, 163, 184, 0.24);
+        color: #475569;
+    }
+
+    .status-failed,
+    .status-expired {
+        background: var(--red-bg);
+        color: var(--red)
+    }
+
+    .status-confirming,
+    .status-confirmed,
+    .status-sending {
+        background: var(--accent-bg);
+        color: var(--accent)
+    }
+
+    .status-partially_paid {
+        background: var(--yellow-bg);
+        color: var(--yellow)
+    }
+
+    .crypto-hrow {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 12px;
+        align-items: center;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(244,248,253,.82));
+        border: 1px solid rgba(176, 194, 220, .34);
+        box-shadow: 0 10px 22px rgba(20, 40, 68, .05)
+    }
+
+    /* ════════════════════════════════════════
+       DARK THEME OVERRIDES — Crypto Gateway
+       ════════════════════════════════════════ */
+    [data-theme="dark"] .crypto-hero-card {
+        background: 
+            radial-gradient(circle at top right, rgba(255, 170, 40, .15), transparent 40%),
+            linear-gradient(180deg, var(--s1), var(--bg));
+        border-color: var(--border);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, .4);
+    }
+
+    [data-theme="dark"] .crypto-step-card,
+    [data-theme="dark"] .crypto-info-card,
+    [data-theme="dark"] .crypto-history-card {
+        background: 
+            radial-gradient(circle at top right, rgba(255, 190, 72, .08), transparent 35%),
+            linear-gradient(180deg, var(--s1), var(--bg));
+        border-color: var(--border);
+        box-shadow: 0 24px 50px rgba(0, 0, 0, .5);
+    }
+
+    [data-theme="dark"] .crypto-step-card-hero {
+        background: 
+            radial-gradient(circle at top right, rgba(247, 147, 26, .12), transparent 35%),
+            radial-gradient(circle at bottom left, rgba(22, 101, 216, .12), transparent 30%),
+            linear-gradient(180deg, var(--s2), var(--s1));
+    }
+
+    [data-theme="dark"] .crypto-step-card .card-header,
+    [data-theme="dark"] .crypto-info-card .card-header,
+    [data-theme="dark"] .crypto-history-card .card-header {
+        background: linear-gradient(180deg, var(--s2), var(--s1));
+        border-bottom-color: var(--border);
+    }
+
+    [data-theme="dark"] .coin-card {
+        background: linear-gradient(180deg, var(--s3), var(--s2));
+        border-color: var(--border);
+    }
+
+    [data-theme="dark"] .coin-card:hover {
+        background: linear-gradient(180deg, var(--s4), var(--s3));
+        border-color: var(--border2);
+    }
+
+    [data-theme="dark"] .coin-card.selected {
+        background: linear-gradient(180deg, var(--accent-bg), var(--s2));
+        border-color: var(--accent);
+    }
+
+    [data-theme="dark"] .crypto-amount-input,
+    [data-theme="dark"] .crypto-address-field input {
+        background: linear-gradient(180deg, var(--s2), var(--bg2)) !important;
+        border-color: var(--border) !important;
+        color: var(--text) !important;
+    }
+
+    [data-theme="dark"] .crypto-fiat-toggle {
+        background: var(--s2);
+        border-color: var(--border);
+    }
+
+    [data-theme="dark"] .deposit-quick {
+        background: linear-gradient(180deg, var(--s3), var(--s2));
+        border-color: var(--border);
+        color: var(--text2);
+    }
+
+    [data-theme="dark"] .deposit-quick:hover {
+        background: var(--accent-bg);
+        border-color: var(--accent);
+        color: var(--text);
+    }
+
+    [data-theme="dark"] .crypto-preview-card,
+    [data-theme="dark"] .crypto-address-stat {
+        background: linear-gradient(180deg, var(--s2), var(--bg2));
+        border-color: var(--border);
+    }
+
+    [data-theme="dark"] .crypto-preview-card.accent {
+        background: linear-gradient(180deg, var(--accent-bg), var(--bg2));
+        border-color: var(--accent-soft);
+    }
+
+    [data-theme="dark"] .crypto-preview-card.success {
+        background: linear-gradient(180deg, var(--green-bg), var(--bg2));
+        border-color: rgba(14, 203, 129, .2);
+    }
+
+    [data-theme="dark"] .crypto-address-card,
+    [data-theme="dark"] .address-box,
+    [data-theme="dark"] .crypto-provider-note,
+    [data-theme="dark"] .crypto-hrow {
+        background: linear-gradient(180deg, var(--s2), var(--bg2));
+        border-color: var(--border);
+    }
+
+    [data-theme="dark"] .crypto-info-card .card-body .guide-box {
+        background: linear-gradient(180deg, var(--s2), var(--bg2));
+        border-color: var(--border);
+    }
+
+    [data-theme="dark"] .crypto-network-warning {
+        background: linear-gradient(180deg, var(--s1), var(--bg));
+        border-color: var(--border);
+    }
+
+    [data-theme="dark"] .copy-btn {
+        background: var(--s3);
+        border-color: var(--border);
+        color: var(--text2);
+    }
+
+    [data-theme="dark"] .copy-btn:hover {
+        background: var(--accent);
+        color: #fff;
+    }
+
+    [data-theme="dark"] .coin-grid::-webkit-scrollbar-thumb {
+        background: var(--s4);
+    }
+
+    /* Trading Panel Dark Overrides */
+    [data-theme="dark"] .trading-panel.panel-spot {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(59, 130, 246, 0.04));
+    }
+    [data-theme="dark"] .trading-panel.panel-margin {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.04));
+    }
+    [data-theme="dark"] .trading-panel.panel-futures {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.04));
+    }
+
+    [data-theme="dark"] .trade-preview-box.preview-spot {
+        background: linear-gradient(180deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.03));
+    }
+    [data-theme="dark"] .trade-preview-box.preview-margin {
+        background: linear-gradient(180deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.03));
+    }
+    [data-theme="dark"] .trade-preview-box.preview-futures {
+        background: linear-gradient(180deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.03));
+    }
+
+    .dep-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: .85rem;
+        font-weight: 800;
+        color: #fff
+    }
+
+    @media (max-width: 980px) {
+        .crypto-hero-strip,
+        .crypto-flow-grid,
+        .crypto-preview-grid,
+        .crypto-address-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .crypto-main-column {
+            grid-template-columns: 1fr;
+        }
+
+        .crypto-main-column > .crypto-step-card-hero,
+        .crypto-main-column > .crypto-step-card:not(.crypto-step-card-hero):not(#address-panel),
+        .crypto-main-column > #address-panel {
+            grid-column: 1;
+        }
+
+        .crypto-side-column {
+            position: static;
+        }
+
+    }
+
+    @media (max-width: 640px) {
+        .coin-grid,
+        .crypto-quick-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .crypto-address-actions {
+            flex-direction: column;
+        }
+
+        .crypto-hrow {
+            grid-template-columns: auto 1fr;
+        }
+    }

@@ -1,0 +1,243 @@
+{% extends "crm_base.html" %}
+{% load static %}
+{% block title %}Dashboard — CoinDCX CRM{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'CoinDcx_App/css/crm_dashboard.css' %}">
+{% endblock %}
+
+{% block extra_js %}
+<script id="crm-dashboard-config" type="application/json">{"userId":"{{ user.username|escapejs }}","crmSlug":"{{ crm_slug|default:'public'|escapejs }}","inrRate":"{{ inr_rate|default:'83'|escapejs }}"}</script>
+<script src="{% static 'CoinDcx_App/js/crm_dashboard.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>CRM Operations Console</h1>
+        <p>Run client servicing, treasury control, and execution oversight for <b>{{ user.username }}</b> inside tenant <b>{{ crm_slug }}</b> from one compact desk.</p>
+    </div>
+    <div class="page-header-right">
+        <a href="/crm/position-open/" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="16" />
+                <line x1="8" y1="12" x2="16" y2="12" />
+            </svg>
+            New Order
+        </a>
+        <a href="/crm/market-feed/" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+            </svg>
+            Market Watch
+        </a>
+        <a href="/crm/position-open/" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            Order Intake
+        </a>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="stats-row" id="stats-row">
+    <div class="stat-card blue">
+        <div class="stat-icon blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" />
+                <path d="M15 9h-6M12 6v12" />
+            </svg>
+        </div>
+        <div class="stat-label">Total Portfolio</div>
+        <div class="stat-value" id="stat-balance">—</div>
+        <div class="stat-change neutral">Total wallet value</div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                <polyline points="17 6 23 6 23 12" />
+            </svg>
+        </div>
+        <div class="stat-label">Available Liquidity</div>
+        <div class="stat-value" id="stat-available">—</div>
+        <div class="stat-change up">↑ Ready to deploy</div>
+    </div>
+    <div class="stat-card yellow">
+        <div class="stat-icon yellow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="7" width="20" height="14" rx="2" />
+                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+            </svg>
+        </div>
+        <div class="stat-label">Locked Margin</div>
+        <div class="stat-value" id="stat-locked">—</div>
+        <div class="stat-change neutral">Collateral in use</div>
+    </div>
+    <div class="stat-card red">
+        <div class="stat-icon red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+        </div>
+        <div class="stat-label">Open Positions</div>
+        <div class="stat-value" id="stat-positions">—</div>
+        <div class="stat-change neutral" id="stat-pos-types">Across all types</div>
+    </div>
+</div>
+
+<div class="dashboard-layout">
+
+    <!-- Left: Positions Table -->
+    <div class="section-stack">
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Exposure Monitor</div>
+                    <div class="card-subtitle">Active positions requiring supervision, intervention, or closure</div>
+                </div>
+                <div class="card-actions">
+                    <a href="/crm/position-open/" class="btn btn-primary btn-sm">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                        </svg>
+                        Order Intake
+                    </a>
+                    <button class="btn btn-secondary btn-sm" onclick="loadDashboard()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10" />
+                            <path d="M20.49 15a9 9 0 1 1-.49-7.49" />
+                        </svg>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Symbol</th>
+                            <th>Type</th>
+                            <th>Side</th>
+                            <th>Entry Price</th>
+                            <th>Quantity</th>
+                            <th>Leverage</th>
+                            <th>Liq. Price</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="positions-body">
+                        <tr>
+                            <td colspan="10" style="padding:0">
+                                <div class="empty-state">
+                                    <div>
+                                        <strong>Loading exposure</strong>
+                                        <span>Fetching client positions and current risk conditions.</span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right column -->
+    <div class="section-stack dashboard-sidebar">
+
+        <!-- Referral Card -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Referral Program</div>
+                    <div class="card-subtitle">Invite others and earn rewards</div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="guide-box blue" style="margin-bottom: 15px;">
+                    <p style="font-size: 0.75rem; color: var(--text2);">Your Referral Code:</p>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 5px;">
+                        <code style="font-family: var(--mono); font-weight: 700; font-size: 1rem; color: var(--accent);">{{ referral_code }}</code>
+                        <button class="btn btn-secondary btn-sm" onclick="copyReferral('{{ referral_code }}')">Copy</button>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 5px 0;">
+                    <span style="color: var(--text2); font-size: 0.78rem;">Total Referrals</span>
+                    <span style="font-family: var(--mono); font-weight: 600; font-size: 0.85rem;">{{ referral_count }}</span>
+                </div>
+                <a href="{% url 'crm_referrals' %}" class="btn btn-secondary btn-sm" style="width: 100%; margin-top: 10px; justify-content: center;">View Referrals →</a>
+            </div>
+        </div>
+
+        <!-- Wallet Card -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Treasury Snapshot</div>
+                    <div class="card-subtitle">Wallet capacity and locked collateral for {{ user.username }}</div>
+                </div>
+                <a href="/crm/wallet-detail/" class="btn btn-secondary btn-sm">Detail</a>
+            </div>
+            <div class="card-body" style="padding: 8px;">
+                <div id="wallet-detail" class="section-stack dashboard-wallet-stack">
+                    <div class="empty-state dashboard-wallet-empty">
+                        <div>
+                            <strong>Loading treasury</strong>
+                            <span>Pulling wallet balances and collateral usage.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Operator Actions</div>
+                    <div class="card-subtitle">Primary CRM workflows</div>
+                </div>
+            </div>
+            <div class="card-body soft-grid dashboard-actions-grid">
+                <a href="/crm/position-open/" class="btn btn-secondary" style="justify-content:flex-start">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="16" />
+                        <line x1="8" y1="12" x2="16" y2="12" />
+                    </svg>
+                    Capture Quick Order
+                </a>
+                <a href="/crm/position-open/" class="btn btn-primary" style="justify-content:flex-start">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                    </svg>
+                    Open Order Intake
+                </a>
+                <a href="/crm/crypto-deposit/" class="btn btn-primary" style="justify-content:flex-start">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" />
+                        <path d="M8 12l4 4 4-4M12 8v8" />
+                    </svg>
+                    Crypto Deposit
+                </a>
+                <a href="/crm/crypto-withdraw/" class="btn btn-secondary" style="justify-content:flex-start">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" />
+                        <path d="M8 12l4-4 4 4M12 16V8" />
+                    </svg>
+                    Review Withdrawal
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

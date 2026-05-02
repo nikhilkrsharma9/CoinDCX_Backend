@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoinDCX Backend Docs</title>
+    <link rel="stylesheet" href="{% static 'CoinDcx_App/css/api_docs.css' %}">
+</head>
+<body>
+    <main>
+        <h1>CoinDCX Backend Docs</h1>
+        <p class="muted">Self-contained exchange backend with tenant header auth, wallet, trading, market, crypto, and admin flows.</p>
+
+        <div class="panel">
+            <strong>Schema:</strong> <a href="/api/schema/">/api/schema/</a><br>
+            <strong>Auth headers:</strong> <code>X-User-Id: demo-user</code> and <code>X-CRM-Slug: public</code><br>
+            <strong>Admin header:</strong> <code>X-Admin-Key: coindcx-admin-demo</code>
+        </div>
+
+        <h2>Core APIs</h2>
+        <ul>
+            <li><code>GET /api/session</code></li>
+            <li><code>POST /api/admin/crm-clients</code></li>
+            <li><code>GET /api/markets</code></li>
+            <li><code>POST /api/wallet/add</code></li>
+            <li><code>POST /api/trade/spot</code></li>
+            <li><code>GET /api/orders</code></li>
+            <li><code>GET /api/trades</code></li>
+        </ul>
+
+        <h2>Crypto Gateway APIs</h2>
+        <ul>
+            <li><code>GET /api/crypto/currencies</code></li>
+            <li><code>GET /api/crypto/estimate</code></li>
+            <li><code>POST /api/crypto/deposit/create</code></li>
+            <li><code>GET /api/crypto/deposit/status/&lt;payment_id&gt;</code></li>
+            <li><code>GET /api/crypto/deposit/history</code></li>
+            <li><code>POST /api/crypto/withdraw/create</code></li>
+            <li><code>GET /api/crypto/withdraw/history</code></li>
+            <li><code>POST /api/crypto/webhook</code></li>
+        </ul>
+
+        <h2>Admin APIs</h2>
+        <ul>
+            <li><code>GET /api/admin/summary</code></li>
+            <li><code>GET /api/admin/crm-clients</code></li>
+            <li><code>GET /api/admin/users</code></li>
+            <li><code>POST /api/admin/users/seed</code></li>
+            <li><code>GET /api/admin/deposits</code></li>
+            <li><code>GET /api/admin/withdrawals</code></li>
+            <li><code>GET /api/admin/positions</code></li>
+        </ul>
+    </main>
+</body>
+</html>

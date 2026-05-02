@@ -1,0 +1,235 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CoinDCX Operations CRM{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script src="{% static 'CoinDcx_App/js/crm_base_head.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'CoinDcx_App/css/crm_base.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <div class="app">
+
+        <!-- ══ SIDEBAR ══ -->
+        <aside class="sidebar">
+            <a href="/crm/" class="sidebar-logo">
+                <div class="logo-icon">₿</div>
+                <div class="logo-text">Coin<span>DCX</span></div>
+                <span class="logo-badge">CRM</span>
+            </a>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-label">Command Center</div>
+                <a href="/crm/"
+                    class="nav-item {% if request.resolver_match.url_name == 'crm_dashboard' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" />
+                        <rect x="14" y="3" width="7" height="7" />
+                        <rect x="14" y="14" width="7" height="7" />
+                        <rect x="3" y="14" width="7" height="7" />
+                    </svg>
+                    CRM Home
+                </a>
+                <a href="/crm/market-feed/"
+                    class="nav-item {% if module == 'market-feed' or module == 'prices' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                    </svg>
+                    Market Watch
+                    <span class="nav-badge green">●</span>
+                </a>
+                <a href="{% url 'crm_referrals' %}"
+                    class="nav-item {% if request.resolver_match.url_name == 'crm_referrals' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    Referral Program
+                </a>
+                <a href="{% url 'crm_settings' %}"
+                    class="nav-item {% if request.resolver_match.url_name == 'crm_settings' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    Settings & Security
+                </a>
+            </div>
+
+            <div class="nav-divider"></div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-label">Revenue Operations</div>
+                <a href="/crm/position-open/"
+                    class="nav-item {% if module == 'position-open' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                    </svg>
+                    Order Intake
+                </a>
+                <a href="/crm/position-list/" class="nav-item {% if module == 'position-list' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="8" y1="6" x2="21" y2="6" />
+                        <line x1="8" y1="12" x2="21" y2="12" />
+                        <line x1="8" y1="18" x2="21" y2="18" />
+                        <line x1="3" y1="6" x2="3.01" y2="6" />
+                        <line x1="3" y1="12" x2="3.01" y2="12" />
+                        <line x1="3" y1="18" x2="3.01" y2="18" />
+                    </svg>
+                    Exposure Book
+                </a>
+                <a href="/crm/position-close/" class="nav-item {% if module == 'position-close' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="15" y1="9" x2="9" y2="15" />
+                        <line x1="9" y1="9" x2="15" y2="15" />
+                    </svg>
+                    Position Actions
+                </a>
+            </div>
+
+            <div class="nav-divider"></div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-label">Client Accounts</div>
+                <a href="/crm/wallet-detail/" class="nav-item {% if module == 'wallet-detail' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23" />
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                    </svg>
+                    Treasury Ledger
+                </a>
+            </div>
+
+            <div class="nav-divider"></div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-label">Payments Desk</div>
+                <a href="/crm/crypto-deposit/" class="nav-item {% if module == 'crypto-deposit' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" />
+                        <path d="M8 12l4 4 4-4M12 8v8" />
+                    </svg>
+                    Deposit Requests
+                    <span class="nav-badge green">ON-CHAIN</span>
+                </a>
+                <a href="/crm/crypto-withdraw/" class="nav-item {% if module == 'crypto-withdraw' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" />
+                        <path d="M8 12l4-4 4 4M12 16V8" />
+                    </svg>
+                    Withdrawal Queue
+                </a>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="user-card">
+                    <div class="user-avatar">{{ user.username|slice:":2"|upper }}</div>
+                    <div style="flex:1;min-width:0">
+                        <div class="user-name">{{ user.username }}</div>
+                        <div class="user-role">{{ crm_slug|upper }} workspace</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ══ MAIN AREA ══ -->
+        <div class="main-area">
+
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <div class="topbar-meta">
+                        <div class="breadcrumb">
+                            <span>Operations</span>
+                            <span class="sep">›</span>
+                            <span>CRM</span>
+                            <span class="sep">›</span>
+                            <span class="cur">{% block page_title %}Dashboard{% endblock %}</span>
+                        </div>
+                        <div class="topbar-title">Tenant {{ crm_slug|upper }} · User {{ user.username }}</div>
+                        <div class="topbar-sub">Client servicing, treasury control, trade supervision, and payment operations</div>
+                    </div>
+                </div>
+
+                <!-- Live ticker -->
+                <div class="ticker-strip" id="ticker-strip">
+                    <div class="ticker-item">
+                        <span class="t-sym">Priority</span>
+                        <span class="t-px" id="tk-btc">—</span>
+                        <span class="t-ch up" id="tk-btc-ch">—</span>
+                    </div>
+                    <div class="ticker-item">
+                        <span class="t-sym">Treasury</span>
+                        <span class="t-px" id="tk-eth">—</span>
+                        <span class="t-ch up" id="tk-eth-ch">—</span>
+                    </div>
+                    <div class="ticker-item">
+                        <span class="t-sym">Risk</span>
+                        <span class="t-px" id="tk-sol">—</span>
+                        <span class="t-ch up" id="tk-sol-ch">—</span>
+                    </div>
+                    <div class="ticker-item">
+                        <span class="t-sym">Payments</span>
+                        <span class="t-px" id="tk-bnb">—</span>
+                        <span class="t-ch" id="tk-bnb-ch">—</span>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="live-badge"><span class="live-dot"></span>Desk Online</div>
+                    <button class="topbar-btn" id="theme-toggle" aria-label="Toggle theme">
+                        <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                        Theme
+                    </button>
+                    <a href="/crm/logout/" class="logout-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            style="width:13px;height:13px">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg>
+                        Sign Out
+                    </a>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-body">
+                <div class="page-inner">
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="{% static 'CoinDcx_App/js/crm_base.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+
+    {% if request.session.is_impersonated %}
+    <div style="position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; align-items: center; background: var(--s1); border: 1px solid var(--accent); padding: 10px 15px; border-radius: 50px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); animation: slideIn 0.3s ease-out;">
+        <span style="width: 10px; height: 10px; background: var(--accent); border-radius: 50%; display: inline-block; margin-right: 10px; box-shadow: 0 0 10px var(--accent);"></span>
+        <div style="margin-right: 15px;">
+            <div style="font-size: 0.65rem; color: var(--text3); font-weight: 700; text-transform: uppercase;">Impersonation Mode</div>
+            <div style="font-size: 0.8rem; color: var(--text); font-weight: 700;">Admin: {{ user.username }}</div>
+        </div>
+        <a href="{% url 'crm_admin_stop_impersonate' %}" style="background: var(--accent); color: white; text-decoration: none; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; transition: opacity 0.2s;">Exit</a>
+    </div>
+    {% endif %}
+
+</body>
+
+</html>

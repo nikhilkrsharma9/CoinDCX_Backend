@@ -1,0 +1,71 @@
+:root {
+            --bg: #0b0e11;
+            --s1: #131720;
+            --s2: #1a2130;
+            --border: #1e293b;
+            --text: #e2e8f0;
+            --text2: #8a9bb5;
+            --accent: #f6465d; /* Red for admin */
+            --font: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            background: var(--s1);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+        }
+
+        .login-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .login-sub {
+            font-size: .85rem;
+            color: var(--text2);
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .field { margin-bottom: 16px; }
+        .field label { display: block; font-size: .75rem; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+        .field input { width: 100%; padding: 12px; background: var(--s2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); }
+        
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .error-box {
+            background: rgba(246, 70, 93, .1);
+            border: 1px solid var(--accent);
+            padding: 10px;
+            border-radius: 8px;
+            color: var(--accent);
+            font-size: .8rem;
+            margin-bottom: 15px;
+        }

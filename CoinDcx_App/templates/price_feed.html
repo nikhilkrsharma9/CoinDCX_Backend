@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Markets — Live Crypto Prices</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script src="{% static 'CoinDcx_App/js/price_feed_head.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'CoinDcx_App/css/price_feed.css' %}">
+</head>
+<body class="{% if embedded_market %}embedded{% endif %}">
+
+<nav class="nav">
+    <a class="nav-brand" href="/"><span>₿</span> CoinDCX</a>
+    <div class="nav-right">
+        <a href="/crm/" style="font-size:.75rem;color:var(--text2);text-decoration:none;border:1px solid var(--border);padding:4px 8px;border-radius:6px;">CRM</a>
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Theme">
+            <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <div class="meta" id="clock"></div>
+        <div class="live-badge"><span class="dot" id="dot"></span><span id="status">Connecting</span></div>
+    </div>
+</nav>
+
+<div class="layout">
+    <!-- List -->
+    <div class="list-panel">
+        <div class="toolbar">
+            <div class="search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="q" placeholder="Search pair…" autocomplete="off"/>
+            </div>
+            <div class="chips">
+                <button class="chip on" data-f="all">All</button>
+                <button class="chip" data-f="usd">USD</button>
+                <button class="chip" data-f="usdt">USDT</button>
+                <button class="chip" data-f="btc">BTC</button>
+                <button class="chip" data-f="eth">ETH</button>
+                <button class="chip" data-f="try">TRY</button>
+            </div>
+            <div class="toolbar-meta">Showing <b id="cnt">0</b> pairs</div>
+        </div>
+        <div class="table-wrap" id="tw">
+            <table>
+                <thead><tr>
+                    <th class="c-n">#</th>
+                    <th data-s="pair">Pair <span class="arr"></span></th>
+                    <th class="c-pr" data-s="price">Price <span class="arr"></span></th>
+                    <th class="c-ch" data-s="chg">Chg&nbsp;% <span class="arr"></span></th>
+                    <th class="c-hi" data-s="high">High <span class="arr"></span></th>
+                    <th class="c-lo" data-s="low">Low <span class="arr"></span></th>
+                </tr></thead>
+                <tbody id="tb"></tbody>
+            </table>
+            <div class="empty" id="empt">
+                <div class="spinner"></div>
+                <h3>Loading…</h3>
+                <p>Waiting for price data from Redis.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail -->
+    <div class="detail" id="detail">
+        <div class="detail-head">
+            <h2 id="d-title">—</h2>
+            <button class="detail-close" id="d-close">✕</button>
+        </div>
+        <div class="detail-body" id="d-body">
+            <div class="d-empty"><div class="icon">👈</div>Click a pair to view details</div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'CoinDcx_App/js/price_feed.js' %}" defer></script>
+</body>
+</html>
+

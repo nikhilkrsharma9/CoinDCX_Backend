@@ -1,0 +1,582 @@
+from __future__ import annotations
+
+from decimal import Decimal
+
+
+STATIC_MARKETS = {
+    "BTCINR": {
+        "price": Decimal("6123450.50"),
+        "change_24h": Decimal("2.84"),
+        "volume_24h": Decimal("148.32"),
+        "min_notional": Decimal("100"),
+        "quantity_increment": Decimal("0.000001"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("10"),
+        "max_leverage_short": Decimal("10"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "ETHINR": {
+        "price": Decimal("318450.20"),
+        "change_24h": Decimal("-1.12"),
+        "volume_24h": Decimal("926.11"),
+        "min_notional": Decimal("100"),
+        "quantity_increment": Decimal("0.0001"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("10"),
+        "max_leverage_short": Decimal("10"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "SOLINR": {
+        "price": Decimal("14325.90"),
+        "change_24h": Decimal("4.71"),
+        "volume_24h": Decimal("5082.00"),
+        "min_notional": Decimal("100"),
+        "quantity_increment": Decimal("0.001"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("8"),
+        "max_leverage_short": Decimal("8"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "XRPINR": {
+        "price": Decimal("58.41"),
+        "change_24h": Decimal("1.35"),
+        "volume_24h": Decimal("920341.00"),
+        "min_notional": Decimal("100"),
+        "quantity_increment": Decimal("0.1"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("5"),
+        "max_leverage_short": Decimal("5"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "DOGEINR": {
+        "price": Decimal("15.27"),
+        "change_24h": Decimal("-0.64"),
+        "volume_24h": Decimal("3310042.90"),
+        "min_notional": Decimal("100"),
+        "quantity_increment": Decimal("1"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("5"),
+        "max_leverage_short": Decimal("5"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "BTCUSDT": {
+        "price": Decimal("73452.18"),
+        "change_24h": Decimal("2.84"),
+        "volume_24h": Decimal("2381.32"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.000001"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("20"),
+        "max_leverage_short": Decimal("20"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "ETHUSDT": {
+        "price": Decimal("3818.65"),
+        "change_24h": Decimal("-1.12"),
+        "volume_24h": Decimal("14152.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.0001"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("20"),
+        "max_leverage_short": Decimal("20"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "SOLUSDT": {
+        "price": Decimal("171.82"),
+        "change_24h": Decimal("4.71"),
+        "volume_24h": Decimal("71411.23"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.001"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("15"),
+        "max_leverage_short": Decimal("15"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "XRPUSDT": {
+        "price": Decimal("2.48"),
+        "change_24h": Decimal("1.35"),
+        "volume_24h": Decimal("3201411.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.1"),
+        "price_increment": Decimal("0.0001"),
+        "max_leverage": Decimal("10"),
+        "max_leverage_short": Decimal("10"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "DOGEUSDT": {
+        "price": Decimal("0.41"),
+        "change_24h": Decimal("-0.64"),
+        "volume_24h": Decimal("9810042.90"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("1"),
+        "price_increment": Decimal("0.0001"),
+        "max_leverage": Decimal("10"),
+        "max_leverage_short": Decimal("10"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "ADAINR": {
+        "price": Decimal("118.45"),
+        "change_24h": Decimal("3.21"),
+        "volume_24h": Decimal("421123.00"),
+        "min_notional": Decimal("100"),
+        "quantity_increment": Decimal("0.01"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("8"),
+        "max_leverage_short": Decimal("8"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "ADAUSDT": {
+        "price": Decimal("1.05"),
+        "change_24h": Decimal("3.21"),
+        "volume_24h": Decimal("5421123.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.01"),
+        "price_increment": Decimal("0.0001"),
+        "max_leverage": Decimal("12"),
+        "max_leverage_short": Decimal("12"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "BNBINR": {
+        "price": Decimal("45230.50"),
+        "change_24h": Decimal("2.15"),
+        "volume_24h": Decimal("821.50"),
+        "min_notional": Decimal("100"),
+        "quantity_increment": Decimal("0.000001"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("12"),
+        "max_leverage_short": Decimal("12"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "BNBUSDT": {
+        "price": Decimal("612.30"),
+        "change_24h": Decimal("2.15"),
+        "volume_24h": Decimal("18821.50"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.00001"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("15"),
+        "max_leverage_short": Decimal("15"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "LTCINR": {
+        "price": Decimal("98765.20"),
+        "change_24h": Decimal("1.85"),
+        "volume_24h": Decimal("612.45"),
+        "min_notional": Decimal("100"),
+        "quantity_increment": Decimal("0.00001"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("10"),
+        "max_leverage_short": Decimal("10"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "LTCUSDT": {
+        "price": Decimal("1234.50"),
+        "change_24h": Decimal("1.85"),
+        "volume_24h": Decimal("9612.45"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.00001"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("12"),
+        "max_leverage_short": Decimal("12"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "TRXINR": {
+        "price": Decimal("12.85"),
+        "change_24h": Decimal("0.95"),
+        "volume_24h": Decimal("8542100.00"),
+        "min_notional": Decimal("100"),
+        "quantity_increment": Decimal("1"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("5"),
+        "max_leverage_short": Decimal("5"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "TRXUSDT": {
+        "price": Decimal("0.35"),
+        "change_24h": Decimal("0.95"),
+        "volume_24h": Decimal("28542100.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("1"),
+        "price_increment": Decimal("0.0001"),
+        "max_leverage": Decimal("8"),
+        "max_leverage_short": Decimal("8"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "LINKUSDT": {
+        "price": Decimal("28.45"),
+        "change_24h": Decimal("2.45"),
+        "volume_24h": Decimal("1823456.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.001"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("10"),
+        "max_leverage_short": Decimal("10"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "UNIUSDT": {
+        "price": Decimal("15.82"),
+        "change_24h": Decimal("1.65"),
+        "volume_24h": Decimal("2156789.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.01"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("10"),
+        "max_leverage_short": Decimal("10"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "MATICUSDT": {
+        "price": Decimal("0.82"),
+        "change_24h": Decimal("3.12"),
+        "volume_24h": Decimal("4521890.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.01"),
+        "price_increment": Decimal("0.0001"),
+        "max_leverage": Decimal("10"),
+        "max_leverage_short": Decimal("10"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "AVAXUSDT": {
+        "price": Decimal("42.15"),
+        "change_24h": Decimal("2.85"),
+        "volume_24h": Decimal("892345.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.001"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("10"),
+        "max_leverage_short": Decimal("10"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "ATOMUSDT": {
+        "price": Decimal("13.45"),
+        "change_24h": Decimal("1.75"),
+        "volume_24h": Decimal("1234567.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.01"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("8"),
+        "max_leverage_short": Decimal("8"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "NEARUSDT": {
+        "price": Decimal("9.28"),
+        "change_24h": Decimal("2.35"),
+        "volume_24h": Decimal("3456789.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.01"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("8"),
+        "max_leverage_short": Decimal("8"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "VETUSDT": {
+        "price": Decimal("0.122"),
+        "change_24h": Decimal("1.45"),
+        "volume_24h": Decimal("5678901.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("1"),
+        "price_increment": Decimal("0.00001"),
+        "max_leverage": Decimal("8"),
+        "max_leverage_short": Decimal("8"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "DOTUSDT": {
+        "price": Decimal("8.95"),
+        "change_24h": Decimal("2.15"),
+        "volume_24h": Decimal("2789012.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.01"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("10"),
+        "max_leverage_short": Decimal("10"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "FILUSDT": {
+        "price": Decimal("15.42"),
+        "change_24h": Decimal("3.25"),
+        "volume_24h": Decimal("1234567.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.001"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("10"),
+        "max_leverage_short": Decimal("10"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "AAVUSDT": {
+        "price": Decimal("325.50"),
+        "change_24h": Decimal("2.85"),
+        "volume_24h": Decimal("456789.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.0001"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("12"),
+        "max_leverage_short": Decimal("12"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "SUSHIUSDT": {
+        "price": Decimal("2.18"),
+        "change_24h": Decimal("1.95"),
+        "volume_24h": Decimal("3456789.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.01"),
+        "price_increment": Decimal("0.0001"),
+        "max_leverage": Decimal("8"),
+        "max_leverage_short": Decimal("8"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "MKRUSDT": {
+        "price": Decimal("3421.00"),
+        "change_24h": Decimal("2.65"),
+        "volume_24h": Decimal("123456.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.00001"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("8"),
+        "max_leverage_short": Decimal("8"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "APEUSDT": {
+        "price": Decimal("7.82"),
+        "change_24h": Decimal("1.55"),
+        "volume_24h": Decimal("2234567.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.01"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("8"),
+        "max_leverage_short": Decimal("8"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "GRTUSDT": {
+        "price": Decimal("0.32"),
+        "change_24h": Decimal("2.45"),
+        "volume_24h": Decimal("5234567.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("1"),
+        "price_increment": Decimal("0.0001"),
+        "max_leverage": Decimal("8"),
+        "max_leverage_short": Decimal("8"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "COMPUSDT": {
+        "price": Decimal("185.42"),
+        "change_24h": Decimal("3.15"),
+        "volume_24h": Decimal("234567.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.0001"),
+        "price_increment": Decimal("0.01"),
+        "max_leverage": Decimal("10"),
+        "max_leverage_short": Decimal("10"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+    "CRVUSDT": {
+        "price": Decimal("1.45"),
+        "change_24h": Decimal("1.85"),
+        "volume_24h": Decimal("4567890.00"),
+        "min_notional": Decimal("10"),
+        "quantity_increment": Decimal("0.01"),
+        "price_increment": Decimal("0.0001"),
+        "max_leverage": Decimal("8"),
+        "max_leverage_short": Decimal("8"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    },
+}
+
+
+def get_static_prices():
+    return {
+        symbol: {
+            "type": "mock",
+            "symbol": symbol,
+            "price": float(data["price"]),
+            "change_24h": float(data["change_24h"]),
+            "volume_24h": float(data["volume_24h"]),
+        }
+        for symbol, data in STATIC_MARKETS.items()
+    }
+
+
+def get_market_ticker(symbol: str):
+    normalized = (symbol or "").upper()
+    data = STATIC_MARKETS.get(normalized)
+    if data:
+        return {
+            "symbol": normalized,
+            "last_price": str(data["price"]),
+            "change_24h": str(data["change_24h"]),
+            "volume_24h": str(data["volume_24h"]),
+        }
+
+    from CoinDcx_App.selectors.price_selectors import get_price_for_symbol
+
+    live_price = get_price_for_symbol(normalized)
+    if live_price is None:
+        return None
+    return {
+        "symbol": normalized,
+        "last_price": str(live_price),
+        "change_24h": "0",
+        "volume_24h": "0",
+    }
+
+
+def get_market_rules(symbol: str):
+    normalized = (symbol or "").upper()
+    static_rules = STATIC_MARKETS.get(normalized)
+    if static_rules:
+        return static_rules
+
+    from CoinDcx_App.selectors.price_selectors import get_price_for_symbol
+
+    if get_price_for_symbol(normalized) is None:
+        return None
+
+    return {
+        "price": Decimal("0"),
+        "change_24h": Decimal("0"),
+        "volume_24h": Decimal("0"),
+        "min_notional": Decimal("0"),
+        "quantity_increment": Decimal("0.00000001"),
+        "price_increment": Decimal("0.00000001"),
+        "max_leverage": Decimal("20"),
+        "max_leverage_short": Decimal("20"),
+        "order_types": {
+            "spot": {"market", "limit"},
+            "margin": {"market", "limit", "stop_limit"},
+            "futures": {"market", "limit", "stop_market", "stop_limit"},
+        },
+    }

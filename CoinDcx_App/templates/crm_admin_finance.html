@@ -1,0 +1,216 @@
+{% extends "crm_admin_base.html" %}
+{% load static %}
+{% block title %}Financial Desk - Admin Master{% endblock %}
+{% block page_title %}Platform Financial Operations{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'CoinDcx_App/css/crm_admin_finance.css' %}">
+<style>
+    .finance-badge {
+        background: var(--accent) !important;
+        color: white !important;
+    }
+    .finance-chevron {
+        background: rgba(246, 70, 93, 0.08) !important;
+        color: var(--accent) !important;
+    }
+    .finance-section[open] {
+        border-color: rgba(246, 70, 93, 0.2) !important;
+        border-left-color: var(--accent) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="finance-shell">
+    <section class="finance-hero">
+        <div>
+            <h2>Financial Desk</h2>
+            <p>Monitor deposits, withdrawals, and ledger activity from one cleaner workspace. The page is organized by flow, so you can scan health first and inspect raw records second.</p>
+        </div>
+        <div class="finance-badge">Live Admin View</div>
+    </section>
+
+    <section class="finance-summary">
+        <div class="summary-card positive">
+            <span class="label">Finished Deposits</span>
+            <div class="value">${{ deposit_total }}</div>
+            <div class="hint">Successfully credited inbound volume</div>
+        </div>
+        <div class="summary-card negative">
+            <span class="label">Withdrawal Volume</span>
+            <div class="value">${{ withdrawal_total }}</div>
+            <div class="hint">Recent withdrawal requests tracked here</div>
+        </div>
+        <div class="summary-card neutral">
+            <span class="label">Pending Withdrawals</span>
+            <div class="value">{{ pending_withdrawals_count }}</div>
+            <div class="hint">Requests still waiting on action</div>
+        </div>
+        <div class="summary-card neutral">
+            <span class="label">Ledger Entries</span>
+            <div class="value">{{ ledger_count }}</div>
+            <div class="hint">Recent wallet transaction records</div>
+        </div>
+    </section>
+
+    <section class="finance-accordion">
+    <details class="finance-section" open>
+        <summary class="finance-section-summary">
+            <div>
+                <h3 class="finance-section-title">Inbound Deposits</h3>
+                <div class="finance-section-subtitle">Most recent on-chain deposit requests and credit statuses</div>
+            </div>
+            <div class="finance-summary-right">
+                <div class="finance-count">{{ deposits|length }} rows</div>
+                <div class="finance-chevron">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 9l6 6 6-6"></path>
+                    </svg>
+                </div>
+            </div>
+        </summary>
+        <div class="finance-section-body">
+        <div class="finance-section-inner finance-table-wrap">
+            <table class="finance-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>User</th>
+                        <th>Asset</th>
+                        <th>Amount</th>
+                        <th>Address</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dep in deposits %}
+                    <tr>
+                        <td class="muted">{{ dep.created_at|date:"Y-m-d H:i" }}</td>
+                        <td class="mono-soft">{{ dep.user.username }}</td>
+                        <td><span class="asset-tag">{{ dep.pay_currency|upper }}</span></td>
+                        <td class="amount-positive">+{{ dep.price_amount }}</td>
+                        <td><code class="mono-soft">{{ dep.pay_address|slice:":16" }}{% if dep.pay_address|length > 16 %}...{% endif %}</code></td>
+                        <td>
+                            <span class="status-chip {% if dep.status == 'finished' %}status-finished{% elif dep.status == 'waiting' %}status-waiting{% elif dep.status == 'failed' or dep.status == 'expired' %}status-failed{% else %}status-default{% endif %}">
+                                {{ dep.status|upper }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-state">No on-chain deposits detected.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        </div>
+    </details>
+
+    <details class="finance-section">
+        <summary class="finance-section-summary">
+            <div>
+                <h3 class="finance-section-title">Withdrawal Requests</h3>
+                <div class="finance-section-subtitle">Outgoing user requests with destination and current review state</div>
+            </div>
+            <div class="finance-summary-right">
+                <div class="finance-count">{{ withdrawals|length }} rows</div>
+                <div class="finance-chevron">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 9l6 6 6-6"></path>
+                    </svg>
+                </div>
+            </div>
+        </summary>
+        <div class="finance-section-body">
+        <div class="finance-section-inner finance-table-wrap">
+            <table class="finance-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>User</th>
+                        <th>Asset</th>
+                        <th>Amount</th>
+                        <th>Destination</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for wit in withdrawals %}
+                    <tr>
+                        <td class="muted">{{ wit.created_at|date:"Y-m-d H:i" }}</td>
+                        <td class="mono-soft">{{ wit.user.username }}</td>
+                        <td><span class="asset-tag">{{ wit.currency|upper }}</span></td>
+                        <td class="amount-negative">-{{ wit.amount_usd }}</td>
+                        <td><code class="mono-soft">{{ wit.to_address|slice:":16" }}{% if wit.to_address|length > 16 %}...{% endif %}</code></td>
+                        <td>
+                            <span class="status-chip {% if wit.status == 'pending' %}status-pending{% elif wit.status == 'approved' or wit.status == 'sent' %}status-sent{% elif wit.status == 'failed' or wit.status == 'rejected' %}status-failed{% else %}status-default{% endif %}">
+                                {{ wit.status|upper }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-state">No withdrawal requests found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        </div>
+    </details>
+
+    <details class="finance-section">
+        <summary class="finance-section-summary">
+            <div>
+                <h3 class="finance-section-title">Wallet Transactions Ledger</h3>
+                <div class="finance-section-subtitle">Recent wallet balance changes with type, reference, and audit description</div>
+            </div>
+            <div class="finance-summary-right">
+                <div class="finance-count">{{ transactions|length }} rows</div>
+                <div class="finance-chevron">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 9l6 6 6-6"></path>
+                    </svg>
+                </div>
+            </div>
+        </summary>
+        <div class="finance-section-body">
+        <div class="finance-section-inner finance-table-wrap">
+            <table class="finance-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>User</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Balance After</th>
+                        <th>Reference</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for txn in transactions %}
+                    <tr>
+                        <td class="muted">{{ txn.created_at|date:"Y-m-d H:i" }}</td>
+                        <td class="mono-soft">{{ txn.user.username }}</td>
+                        <td><span class="type-chip">{{ txn.get_transaction_type_display }}</span></td>
+                        <td class="{% if txn.amount < 0 %}amount-negative{% else %}amount-positive{% endif %}">{{ txn.amount|floatformat:4 }}</td>
+                        <td class="mono-soft">{{ txn.balance_after|floatformat:4 }}</td>
+                        <td><code class="mono-soft">{{ txn.reference_id|default:"-" }}</code></td>
+                        <td style="color: var(--text2);">{{ txn.description|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty-state">No wallet transactions recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        </div>
+    </details>
+    </section>
+</div>
+{% endblock %}
